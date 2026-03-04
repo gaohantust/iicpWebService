@@ -1,0 +1,46 @@
+<div class="panel">
+	<div class="panel-heading">
+		<span class="icon icon-sitemap" aria-hidden="true"></span> 已更换托盘预览
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+
+	<div class="panel-body">
+		<div style="margin-top: 15px;margin-left: 15px">
+			<span>内部托盘编号：</span><span>{{history.pallet_no}}</span>
+			<span style="margin-left: 20px">中控托盘编号：</span><span>{{history.ccs_pallet_no}}</span>
+			<span style="margin-left: 20px">托盘位置编号：</span><span>{{history.pallet_position_id}}</span>
+		</div>
+		<div style="margin-top: 15px;margin-left: 50px">
+			二维码：
+			<img id = "qrcodeimg" src="{{qrcode.img}}" />
+		</div>
+		<div style="overflow: auto;min-height:140px;" id="table_div">
+			<table  freezeRowNum="1" class="table table-bordered datatable  table-fixed freezeTable">
+				<thead>
+				<tr>
+					<th class="text-center">序号</th>
+					<th class="text-center">工件图</th>
+					<th class="text-center">工件型号</th>
+					<th class="text-center">工艺路线</th>
+					<th class="text-center">工件型号数量</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr ng-repeat="data in relativedData">
+					<td class="text-center">{{($index + 1)}}</td>
+					<td class="text-center">
+						<div class="demo-image__preview" id="template_part_table{{$index}}">
+							<el-image style="width: 100px; " :src="{{data.image_path}}" class="img-thumbnail"
+							></el-image>
+						</div>
+					</td>
+					<td class="text-center" title="{{data.part_model}}" style="text-overflow:ellipsis">{{data.part_model}}</td>
+					<td class="text-center" title="{{data.others.technics}}">{{data.others.technics}}</td>
+					<td class="text-center" title="{{data.palletized_qty}}">{{data.palletized_qty}}</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+

@@ -1,0 +1,174 @@
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-laptop" aria-hidden="true"></span> 工件分拣结果按任务统计
+        </div>
+        <div class="panel-body" id="stationSorting">
+            <form class="row">
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">任务编号</span> <input
+                            ng-model="task_no" type="text"
+                            class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">套料图型号</span> <input
+                            ng-model="casing_model" type="text"
+                            class="form-control">
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">开始时间</span>
+                        <input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+                        <span class="input-group-addon">结束时间</span>
+
+                        <input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" d-search-submit="query()"
+                            class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" ng-click="export()"
+                            class="btn btn-success">导出</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工件分拣结果按任务统计列表
+        </div>
+        <div class="panel-body" style="overflow-y: auto;" id="stationSortingResult">
+            <table class="table table-bordered datatable">
+            <thead>
+            <tr>
+                <th class="text-center" data-width="120">任务编号</th>
+                <th class="text-center" data-width="90">套料图型号</th>
+                <th class="text-center" data-width="120">工位名称</th>
+                <th class="text-center flex-col " data-width="160">开始分拣时间</th>
+                <th class="text-center flex-col " data-width="160">结束分拣时间</th>
+                <th class="text-center flex-col " data-width="100">工位工件数</th>
+                <th class="text-center flex-col " data-width="110">配置失败数</th>
+                <th class="text-center flex-col " data-width="110">无需分拣数</th>
+                <th class="text-center flex-col " data-width="110">分拣成功数</th>
+                <th  class="text-center flex-col" data-width="140">分拣成功率1
+                    <button class="btn-link" type="button"  >
+                        <i class="icon icon-question" title="工位分拣成功率1 = 分拣成功数 /  (配置失败数 + 分拣成功数 + 分拣失败数 + 强制结束数)  × 100  %"></i>
+                    </button>
+                </th>
+                <th    class="text-center flex-col" data-width="140">分拣成功率2
+                    <button class="btn-link" type="button"  >
+                        <i class="icon icon-question" title="工位分拣成功率2 = 分拣成功数 /  (配置失败数 + 分拣成功数 + 分拣失败数 )  × 100  %"></i>
+                    </button>
+                </th>
+                <th class="text-center flex-col " data-width="110">分拣失败数</th>
+                <th class="text-center flex-col " data-width="110">强制结束数</th>
+                <th class="text-center flex-col " data-width="110">未分拣数</th>
+                <th class="text-center flex-col " data-width="110">无工件数</th>
+                <th class="text-center flex-col " data-width="110">未识别数</th>
+                <th class="text-center flex-col " data-width="170">无法分拣(超出托盘)数</th>
+                <th class="text-center flex-col " data-width="170">托盘无法放置该工件数</th>
+                <th class="text-center flex-col " data-width="160">叠件无法抓取数</th>
+                <th class="text-center flex-col " data-width="160">抓取失败数</th>
+                <th class="text-center flex-col " data-width="160">行程受限无法抓取数</th>
+                <th class="text-center flex-col " data-width="160">码盘失败数</th>
+                <th class="text-center flex-col " data-width="160">人工分拣失败数</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="row in pages.rows" >
+                <td class="text-center text-ellipsis" title="{{row.task_no}}">{{row.task_no}}</td>
+                <td class="text-center text-ellipsis" title="{{row.casing_model}}">{{row.casing_model}}</td>
+                <td class="text-center text-ellipsis" title="{{row.station_name}}">{{row.station_name}}</td>
+                <td class="text-center text-ellipsis" title="{{row.sorting_start_time | date:'yyyy-MM-dd HH:mm:ss'}}">{{row.sorting_start_time  | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                <td class="text-center text-ellipsis" title="{{row.sorting_end_time  | date:'yyyy-MM-dd HH:mm:ss'}}">{{row.sorting_end_time  | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                <td class="text-center text-ellipsis" title="{{row.part_num}}">{{row.part_num}}</td>
+                <td class="text-center text-ellipsis" title="{{row.configured_failed_nums}}">{{row.configured_failed_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.noneed_sorting_nums}}">{{row.noneed_sorting_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.succeed_nums}}" >{{row.succeed_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.success_rate}}">{{row.success_rate}}</td>
+                <td class="text-center text-ellipsis" title="{{row.success_rate2}}">{{row.success_rate2}}</td>
+                <td class="text-center text-ellipsis" title="{{row.failed_nums}}">{{row.failed_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.force_finished_nums}}">{{row.force_finished_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.not_sorting_nums}}">{{row.not_sorting_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.no_part_nums}}">{{row.no_part_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.unidentified_nums}}">{{row.unidentified_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.over_pallet_nums}}">{{row.over_pallet_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.can_not_put_nums}}">{{row.can_not_put_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.laminated_nums}}">{{row.laminated_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.auto_failed_nums}}">{{row.auto_failed_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.route_limited_nums}}">{{row.route_limited_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.stock_failed_nums}}">{{row.stock_failed_nums}}</td>
+                <td class="text-center text-ellipsis" title="{{row.manual_failed_nums}}">{{row.manual_failed_nums}}</td>
+
+            </tr>
+            <tr>
+                <td class="text-center text-ellipsis">总计：</td>
+                <td class="text-center text-ellipsis">-</td>
+                <td class="text-center text-ellipsis">-</td>
+                <td class="text-center text-ellipsis">-</td>
+                <td class="text-center text-ellipsis">-</td>
+                <td class="text-center text-ellipsis">{{getTotal('part_num')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('configured_failed_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('noneed_sorting_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('succeed_nums')}}</td>
+                <td class="text-center text-ellipsis">{{sortingSuccessRateAll}}</td>
+                <td class="text-center text-ellipsis">{{sortingSuccessRateAll2}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('failed_nums')}} </td>
+                <td class="text-center text-ellipsis">{{getTotal('force_finished_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('not_sorting_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('no_part_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('unidentified_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('over_pallet_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('can_not_put_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('laminated_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('auto_failed_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('route_limited_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('stock_failed_nums')}}</td>
+                <td class="text-center text-ellipsis">{{getTotal('manual_failed_nums')}}</td>
+
+            </tr>
+
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+<script>
+    $(function() {
+        window.onresize = function() {
+            changeDivHeight();
+        }
+        function changeDivHeight() {
+            <!--获取可视窗口高度并为特定数据设置高度-->
+            var h = document.documentElement.clientHeight;
+            $('#stationSortingResult').css({'max-height': (h - 260) + 'px'});
+        }
+        changeDivHeight();
+    });
+</script>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

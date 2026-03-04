@@ -1,0 +1,48 @@
+<style>
+	.form-horizontal .form-group{
+		margin-left:0px;
+		margin-right:0px;
+	}
+</style>
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-random" aria-hidden="true"></span> 中控接口调试
+	</div>
+	<div class="panel-body">
+		<div class="form-horizontal" d-form>
+			<div class="form-group">
+				<label class="col-sm-2">接口名称</label>
+				<div class="col-md-8">
+					<select class="form-control" ng-model="interfaceName" ng-change="initValue(interfaceName)">
+						<option value="">请选择</option>
+						<option ng-repeat="s in params" value="{{s.url}}">{{s.interface_name}}</option>
+					</select>
+				</div>
+
+			</div>
+			<div class="form-group" >
+				<label class="col-sm-2">URL名称</label>
+				<div class="col-md-8">
+					<input type="text" ng-model="urlName" class="form-control" readonly>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2">发送报文内容</label>
+				<div class="col-md-8">
+					<textarea  rows="20" ng-model="data"  class="form-control"></textarea>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2">返回结果信息</label>
+				<div class="col-md-8">
+					<textarea rows="8" ng-model="result" class="form-control"></textarea>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 text-center">
+					<button class="btn btn-primary" d-submit="send()">测试</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

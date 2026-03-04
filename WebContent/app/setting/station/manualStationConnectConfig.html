@@ -1,0 +1,73 @@
+<style>
+    select{
+        background-color: #3C3C3C;
+        color: white;
+        width:100%;
+    }
+
+    button{
+        background-color: #3C3C3C;
+        color: white;
+        cursor: pointer;
+    }
+</style>
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <span class="icon icon-th-list" aria-hidden="true"></span> 连接配置
+            <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div style="background: #1E1E1E;width: 260px;">
+            <table>
+                <tr><th style="width:100px">端口</th><td style="width:300px">
+                    <select  class="configSelect" id="serialPortList">
+                        <option ng-repeat="s in serialPortList" value="{{s}}" >{{s}}</option>
+                    </select>
+                </td></tr>
+                <tr><th>波特率</th><td><select class="configSelect" id="bitRate"></select></td></tr>
+                <tr><th>数据位</th><td><select class="configSelect" id="dataBit"></select></td></tr>
+                <tr><th>停止位</th><td><select class="configSelect" id="stopBit"></select></td></tr>
+                <tr><th>校验位</th><td><select class="configSelect" id="checkBit"></select></td></tr>
+            </table>
+        </div>
+        <div>
+            <legend>WebSocket</legend>
+            <input type='text' value='ws://localhost:80/websocket' class="form-control" style='width:300px;display:inline' id='wsaddr' />
+        </div>
+    </div>
+</div>
+<script language="javascript" type="text/javascript">
+    function init() {
+        getBitRate();
+        $("#bitRate").val(115200)
+        $("#dataBit").val(8)
+        $("#stopBit").val(1)
+        $("#checkBi").val('无')
+    }
+
+    init();
+
+    function getBitRate() {
+        var list = [2400,4800,9600,19200,38400,57600,115200,128000,230400,256000,460800]
+        for (var i in list) {
+            $("#bitRate").append("<option value='" + list[i] + "''>" + list[i] + "</option>");
+        }
+        var list = [5,6,7,8]
+        for (var i in list) {
+            $("#dataBit").append("<option value='" + list[i] + "''>" + list[i] + "</option>");
+        }
+        var list = [1,2]
+        for (var i in list) {
+            $("#stopBit").append("<option value='" + list[i] + "''>" + list[i] + "</option>");
+        }
+        var list = ['无','奇','偶']
+        for (var i in list) {
+            $("#checkBit").append("<option value='" + list[i] + "''>" + list[i] + "</option>");
+        }
+    }
+
+
+
+</script>

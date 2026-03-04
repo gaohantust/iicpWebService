@@ -1,0 +1,230 @@
+<div class="container-fluid padding" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span>标准工件管理
+        </div>
+        <div class="panel-body" id="search_area">
+            <div class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">型号</span>
+                        <input type="text" ng-model="part_model" d-search-element="part_model-S-LIKE"
+                               class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">尺寸类型</span>
+                        <select	ng-model="size_type_no" d-search-element="size_type_no-S-EQ" class="form-control">
+                            <option value="">全部</option>
+                            <option ng-repeat="partSizeType in partSizeTypeArray" value="{{partSizeType.sizeTypeNo}}">
+                                {{partSizeType.sizeTypeName}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">状态</span>
+                        <select ng-model="status" d-search-element="status-S-EQ"
+                                d-dic="part_status" d-all="1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">端拾器状态</span>
+                        <select ng-model="sucker_status" d-search-element="sucker_status-S-EQ"
+                                d-dic="part_sucker_status" d-all="1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">特征点状态</span>
+                        <select ng-model="feature_status" d-search-element="feature_status-S-EQ"
+                                d-dic="part_feature_status" d-all="1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3" ng-if="getPermissionsBoolean">
+                    <div class="input-group">
+                        <span class="input-group-addon">打码状态</span>
+                        <select ng-model="coding_status" d-search-element="coding_status-S-EQ"
+                                d-dic="part_coding_status" d-all="1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">已手动配置端拾器</span>
+                        <select	ng-model="configured_sucker" d-search-element="configured_sucker-S-EQ" class="form-control">
+                            <option value="">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" d-search-reset="batchDelete()" class="btn btn-danger">批量删除</button>
+                    <button type="submit" data-toggle="modal" data-target="#batchReparsePart" class="btn btn-success"
+                    d-auth="batch_reparse_standard">批量重新解析</button>
+                    <button type="submit" ng-click="save()" class="btn btn-primary">新增</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工件管理列表
+        </div>
+        <div  class="panel-body" style="overflow: auto;min-height:140px;" id="table_div">
+            <table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width:40px;"><input type="checkbox" ng-click="selAll()"
+                                                                       ng-checked="isSelAll()"></th>
+                    <th class="text-center" style="width:40px;">序号</th>
+                    <th class="text-center" style="width:80px;">缩略图</th>
+                    <th class="text-center flex-col" style="width:180px;">ID</th>
+                    <th class="text-center flex-col" style="width:180px;">型号</th>
+                    <th class="text-center flex-col" style="width:150px;">已手动配置端拾器</th>
+                    <th class="text-center flex-col" style="width:60px;">厚度(mm)</th>
+                    <th class="text-center flex-col" style="width:120px;">重量(kg)</th>
+                    <th class="text-center flex-col" style="width:80px;">尺寸类型</th>
+                    <!--						<th class="text-center" style="width:110px;">套料图型号</th>-->
+                    <th class="text-center flex-col" style="width:160px;">状态</th>
+                    <th class="text-center flex-col" style="width:140px;">端拾器状态</th>
+                    <th class="text-center flex-col" style="width:140px;">特征点状态</th>
+                    <th class="text-center flex-col" ng-if="getPermissionsBoolean" style="width:60px;">打码状态</th>
+                    <th class="text-center" style="width:280px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="page in pages.rows" style="position:relative">
+                    <td class="text-center"><input type="checkbox" ng-show="page.rotation_angle==0" ng-checked="isSel(page)" ng-click="addSel(page)">
+                    </td>
+                    <td class="text-center">{{(pages.currentPage - 1) * (pages.pageSize) + ($index + 1)}}</td>
+                    <td class="text-center">
+                        <div class="demo-image__preview" id="standard_part_table{{$index}}">
+                            <el-image style="width: 100px; " :src="url" class="img-thumbnail"
+                                      :preview-src-list="srcList"></el-image>
+                        </div>
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{page.id}}">{{page.id}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.part_model}}">{{page.part_model}}</td>
+                    <td class="text-center text-ellipsis">{{page.configured_sucker  === 1 ? '是' : '否'}}</td>
+                    <td class="text-center">{{page.part_thickness}}</td>
+                    <td class="text-center">{{page.part_weight}}</td>
+                    <td class="text-center">{{page.size_type_name}}</td>
+                    <!--						<td class="text-center text-ellipsis" title="{{page.casing_model}}">{{page.casing_model}}</td>-->
+                    <td class="text-center">{{page.status}}</td>
+                    <td class="text-center">{{page.sucker_status}}</td>
+                    <td class="text-center">{{page.feature_status}}</td>
+                    <td class="text-center" ng-if="getPermissionsBoolean" >{{page.coding_status}}</td>
+
+
+                        <td class="text-center">
+                            <button type="button" ng-click="viewPart(page)" class="btn btn-sm btn-info" ng-hide="page.mirror==1">
+                                <i class="icon-zoom-in"></i>查看
+                            </button>
+                            <button type="button" ng-click="steel(page.part_model)" class="btn btn-sm btn-primary" ng-hide="page.mirror==1">
+                                <i class="icon-zoom-in"></i>所属套料图
+                            </button>
+
+                            <button type="button" class="btn btn-sm dropdown-toggle" data-toggle="dropdown" ng-hide="page.mirror==1">更多
+                                <span class="caret"></span></button>
+                            <ul class="dropdown-menu pull-right" role="menu"
+                                style="position: absolute;top:75%;z-index: 999">
+                                <li>
+                                    <a ng-click="suckerConfig(page)" ng-hide="page.standard_part_sucker_id == ''">配置端拾器</a>
+                                </li>
+                              <!--  <li ng-show="page.rotation_angle==0">
+                                    <a ng-click="oneKeySucker(page)" ng-hide="page.sucker_status=='无需配置'">一键配置端拾器</a>
+                                </li>-->
+                                <li class="divider"  ng-if="page.standard_part_sucker_id != ''"></li>
+                                <li>
+                                    <a ng-click="standardPartFeatures(page)" ng-hide="page.feature_status=='无需配置'">配置特征点</a>
+                                </li>
+                             <!--   <li ng-show="page.rotation_angle==0">
+                                    <a ng-click="oneKeyFeature(page)" ng-hide="page.feature_status=='无需配置'">一键配置特征点</a>
+                                </li>-->
+                                <li class="divider" ng-if="page.feature_status!='无需配置'"></li>
+                                <li>
+                                    <a ng-click="standardPartCodings(page)" ng-if="getPermissionsBoolean" ng-hide="page.coding_status=='无需配置'">配置打码位置</a>
+                                </li>
+<!--                                <li><a ng-click="oneKeyCoding(page)">一键配置打码位置</a></li>-->
+                                <li class="divider"  ng-if="page.coding_status!='无需配置'"></li>
+                                <li ng-show="page.rotation_angle==0"><a ng-click="edit(page)">修改</a></li>
+                                <li ng-show="page.rotation_angle==0"><a ng-click="deletePart(page)">删除</a></li>
+                                <li ><a ng-show="page.rotation_angle==0" ng-click="repeatAnalysis(page)" data-toggle="modal" data-target="#reparsePart">重新解析</a></li>
+                                <li ng-if="page.noneed_sorting==0" ><a ng-click="noSortPart(page)">无需自动分拣</a></li>
+                                <li ng-if="page.noneed_sorting==1" ><a ng-click="sortPart(page)">需自动分拣</a></li>
+                            </ul>
+                        </td>
+
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="13">
+                        <div d-search-page="pages" class="btn-group"></div>
+                    </td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <!-- 批量重新解析对话框HTML -->
+    <div class="modal fade" id="batchReparsePart">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+                    <h4 class="modal-title">确认信息</h4>
+                </div>
+                <div class="modal-body" style="max-height: initial; overflow: visible;">
+                    <h5 ng-if="confirm_flag == 1">请选择要重新解析的标准工件。</h5>
+                    <h5 ng-if="confirm_flag == 2">是否确认重新解析的选中的标准工件？</h5>
+                    <h5 ng-if="confirm_flag == 3">以下标准工件对应的套料图任务为执行中、已完成工位、自动强制结束或者手动强制结束，不可进行重新解析。<span style="color: red;font-weight: bold;font-size: 18px">如果强制解析这些标准工件可能会造成生产数据错乱!!!</span></h5>
+                    <div class="form-group" style="max-height: 160px; overflow-y: auto;">
+                        <div class="col-md-3" style="font-weight: bold;font-size: 18px"  ng-repeat="check in un_checks| orderBy: check">{{check}}&nbsp;&nbsp;</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" ng-if="un_checks.length != checks.length && confirm_flag == 3" ng-click="batchReparsePart(true)">只解析不在生产中的标准工件</button>
+                    <button type="button" ng-class="{'btn btn-danger': confirm_flag!=2,'btn btn-primary': confirm_flag==2}" data-dismiss="modal" ng-if="confirm_flag == 2 || confirm_flag == 3" ng-click="batchReparsePart()">{{confirm_flag == 2?"确定":"解析所有选中的标准工件" }}</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="reparsePart">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+                    <h4 class="modal-title">确认信息</h4>
+                </div>
+                <div class="modal-body" style="max-height: initial; overflow: visible;">
+                    <h5 ng-if="confirm_flag == 2">是否确认重新解析标准工件？</h5>
+                    <h5 ng-if="confirm_flag == 3">标准工件对应的套料图任务为执行中、已完成工位、自动强制结束或者手动强制结束，不可进行重新解析。<span style="color: red;font-weight: bold;font-size: 18px">如果强制解析这些标准工件可能会造成生产数据错乱!!!</span></h5>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" ng-class="{'btn btn-danger': confirm_flag!=2,'btn btn-primary': confirm_flag==2}" data-dismiss="modal"  ng-click="batchReparsePart()">{{confirm_flag == 2?"确定":"强制解析标准工件" }}</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    window.onresize = function () {
+        var height = $(window).height();
+        $("#table_div").css('max-height', height - 250);
+    }
+    window.onresize();
+</script>

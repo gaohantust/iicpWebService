@@ -1,0 +1,73 @@
+<div class="panel" style="width: 100%">
+    <!--        -->
+    <div class="panel-heading" style="text-align: initial;">
+        <span class="icon icon-th-list" aria-hidden="true"></span> 合盘任务层信息
+        <button type="button" class="close" ng-click="cancel() ">
+            <span style="color:black;" aria-hidden="true">×</span>
+        </button>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="form-group col-md-3">
+                <div class="input-group" style="width: 500px">
+                    <span>任务编号：</span>
+                    <span>{{taskNo}}</span>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group" style="width: 500px">
+                    <span>结构件型号：</span>
+                    <span>{{basicInfo.structure_model}}</span>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group" style="width: 500px">
+                    <span>工桩高度：</span>
+                    <span>{{basicInfo.stake_height}}mm</span>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group" style="width: 500px">
+                    <span>总层数：</span>
+                    <span>{{basicInfo.total_layers}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel" style="width: 100%">
+    <div class="panel-heading" style="text-align: initial;">
+        <span class="icon icon-th-list" aria-hidden="true"></span> 任务层信息列表
+    </div>
+    <table class="table table-bordered datatable">
+        <thead>
+        <tr>
+            <th class="text-center flex-col" data-width="100">层号</th>
+            <th class="text-center flex-col" data-width="100">套料图型号</th>
+            <th class="text-center flex-col" data-width="100">套料图状态</th>
+            <th class="text-center flex-col" data-width="100">缩略图</th>
+            <th class="text-center flex-col" data-width="100">操作</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr ng-repeat="detail in detailInfo" style="position:relative">
+            <td class="text-center" title="{{detail.layer_number}}">{{detail.layer_number}}</td>
+            <td class="text-center" title="{{detail.casing_model}}">{{detail.casing_model}}</td>
+            <td class="text-center text-ellipsis" title="{{detail.casing_status}}">{{detail.casing_status}}</td>
+            <td class="text-center">
+                <img ng-src=" {{detail.casing_model_url}}" width="100px" style="max-height: 50px;max-width: 120px " onerror="this.src='images/error.png'" class="img-thumbnail controllbtn"
+                     ng-click="viewImage(detail.casing_model_url)" alt="缩略图">
+            </td>
+            <td class="text-center-wrap">
+                <button type="button" ng-click="openDetails(detail.layer_number)" class="btn btn-sm btn-primary">
+                    <i class="icon-edit"></i>查看
+                </button>
+            </td>
+            </td>
+
+        </tr>
+        </tbody>
+    </table>
+</div>

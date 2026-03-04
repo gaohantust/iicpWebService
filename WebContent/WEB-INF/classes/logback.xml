@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration>
+  <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <appender name="fileDebugOut" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <append>true</append>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <FileNamePattern>D:\website\iicpService\logs\iicpWeb-debug.%d{yyyyMMdd}_%-3i.log</FileNamePattern>
+      <maxHistory>60</maxHistory>
+      <maxFileSize>50MB</maxFileSize>
+    </rollingPolicy>
+    <filter class="ch.qos.logback.classic.filter.LevelFilter">
+      <level>DEBUG</level>
+      <onMatch>ACCEPT</onMatch>
+      <onMismatch>DENY</onMismatch>
+    </filter>
+  </appender>
+
+  <appender name="fileInfoOut" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <append>true</append>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <FileNamePattern>D:\website\iicpService\logs\iicpWeb.%d{yyyyMMdd}_%-3i.log</FileNamePattern>
+      <maxHistory>60</maxHistory>
+      <maxFileSize>50MB</maxFileSize>
+    </rollingPolicy>
+    <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+      <level>INFO</level>
+    </filter>
+  </appender>
+
+  <appender name="asyncFileDebugOut" class="ch.qos.logback.classic.AsyncAppender">
+    <discardingThreshold>0</discardingThreshold>
+    <queueSize>1024</queueSize>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="fileDebugOut" />
+  </appender>
+  <appender name="asyncFileInfoOut" class="ch.qos.logback.classic.AsyncAppender">
+    <discardingThreshold>0</discardingThreshold>
+    <queueSize>1024</queueSize>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="fileInfoOut" />
+  </appender>
+
+  <root level="WARN">
+    <appender-ref ref="console"/>
+<!--    <appender-ref ref="fileDebugOut"/>-->
+<!--    <appender-ref ref="fileInfoOut"/>-->
+    <appender-ref ref="asyncFileDebugOut"/>
+    <appender-ref ref="asyncFileInfoOut"/>
+  </root>
+
+  <logger name="com.tjpd" level="DEBUG"/>
+</configuration>

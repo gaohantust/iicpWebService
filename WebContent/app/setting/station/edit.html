@@ -1,0 +1,464 @@
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-station" aria-hidden="true"></span>{{title}}
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body">
+		<div class="form-horizontal" d-form>
+			<fieldset>
+				<legend><span class="label label-badge label-primary">基本信息</span></legend>
+				<div class="form-group">
+					<label class="col-sm-2" >上级工位</label>
+					<div class="col-md-3"  >
+						<select class="form-control" ng-model="station.parentId" disabled>
+							<option value="">请选择</option>
+							<option ng-repeat="s in parent_staion_dic" value="{{s.id}}">{{s.station_name}}</option>
+						</select>
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>工位编号</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.stationNo" class="form-control" d-maxlength="40" ng-readonly="state == 2 || state == 4">
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>工位名称</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.stationName" class="form-control" d-maxlength="30" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2" ng-if="shortNameFlag"><span style="color:red" > *</span>工位简称</label>
+					<div class="col-md-3" ng-if="shortNameFlag">
+						<input type="text"  ng-model="station.stationShortName" class="form-control" d-pattern-int d-min="1" d-max="10" d-require ng-readonly="state == 4">
+					</div>
+					<button ng-if="shortNameFlag" class="btn-link" type="button"  >
+						<i class="icon icon-question" title="工位简称必须为数字。&#10;一级工位无需配置；二级工位只能为1-4；三级工位如果&#10;为机器人只能为1-10的整数。&#10;左桁架设置为“1”，右桁架设置为“2”，中桁架设置为“3”。"></i>
+						<!--停靠位x设置为“x”，机器人y设置为“y”，左桁架设置为“1”，右桁架设置为“2”，中桁架设置为“3”。x与y为可变参数，例：停靠为1设置为“1”，机器人2设置为“2”。-->
+					</button>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>工位类型</label>
+					<div class="col-md-3">
+						<select class="form-control" ng-model="station.stationType" ng-disabled="state == 2 || state == 4"  d-require ng-change="loadFlag()">
+							<option value="">请选择</option>
+							<option ng-repeat="s2 in station_type_dic" value="{{s2.code}}" >{{s2.name}}</option>
+						</select>
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>顺序号</label>
+					<!--<div class="col-md-3" style="position: relative;">
+						<input type="text" d-require ng-model="station.sortNumber" class="form-control" d-pattern-int style="padding-right: 160px;">
+						<span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #ccc; pointer-events: none;">仅用于工位列表界面排序</span>
+					</div>-->
+					<div class="col-md-3" >
+						<div class="input-group">
+							<input type="text" d-require ng-model="station.sortNumber" class="form-control" d-pattern-int ng-readonly="state == 4">
+							<span class="input-group-addon">仅用于工位列表界面排序</span>
+						</div>
+					</div>
+
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2" ng-if="originPositionFlag"><span style="color:red" > *</span>工位坐标原点位置</label>
+					<div class="col-md-3" ng-if="originPositionFlag">
+						<select class="form-control" ng-model="station.originPosition" d-dic="origin_position" ng-change="station.steelLength=null;station.steelWidth=null;" d-require ng-disabled="state == 4" ></select>
+					</div>
+					<label class="col-sm-2" ng-if="originPositionFlag"><span style="color:red" > *</span>视觉坐标原点位置</label>
+					<div class="col-md-3" ng-if="originPositionFlag">
+						<select class="form-control" ng-model="station.visionOriginPosition" d-dic="origin_position"  d-require ng-disabled="state == 4"></select>
+					</div>
+				</div>
+				<div class="form-group" ng-if="state == 2 && originPositionFlag && originPosition != station.originPosition">
+					<label class="col-sm-2" ><span style="color:red" > *</span>最大钢板长度</label>
+					<div class="col-md-3" >
+						<input type="text"  ng-model="station.steelLength" class="form-control" d-pattern-double  d-require ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2" ><span style="color:red" > *</span>最大钢板宽度</label>
+					<div class="col-md-3" >
+						<input type="text"  ng-model="station.steelWidth" class="form-control" d-pattern-double  d-require ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group" ng-if="manualSortFlag">
+					<label class="col-sm-2" >人工分拣方式</label>
+					<div class="col-md-3" >
+						<select class="form-control" ng-model="station.manualSortType" d-dic="manual_sort_type" ng-disabled="state == 4"></select>
+					</div>
+					<label class="col-sm-2" >人工分拣标准料箱编码规则</label>
+					<div class="col-md-3" >
+						<input type="text"  ng-model="station.manualStdNoRule" class="form-control" d-maxlength="30"  ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group" ng-if="manualSortFlag">
+					<label class="col-sm-2" >人工分拣小塑箱方式</label>
+					<div class="col-md-3" >
+						<select class="form-control" ng-model="station.manualPvcType" d-dic="manual_pvc_type" ng-disabled="state == 4"></select>
+					</div>
+					<label class="col-sm-2" >人工分拣小塑箱编码规则</label>
+					<div class="col-md-3" >
+						<input type="text"  ng-model="station.manualPvcNoRule" class="form-control" d-maxlength="30" ng-readonly="state == 4" >
+					</div>
+				</div>
+				<div class="form-group" ng-if="statusFlag || isMatchingCombiningType">
+					<label ng-show="statusFlag" class="col-sm-2" >状态</label>
+					<div ng-show="statusFlag" class="col-md-3" >
+						<label class="radio-inline">
+							<input type="radio" name="status" ng-model="station.status" value="1" ng-disabled="state == 4"> 已启用
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="status" ng-model="station.status" value="0" ng-disabled="state == 4"> 已禁用
+						</label>
+					</div>
+				</div>
+
+				<div class="form-group" ng-if="skipPartWhenNoPalletFlag">
+					<label  class="col-sm-2" >无可用托盘位置是否跳过工件</label>
+					<div  class="col-md-3" >
+						<label class="radio-inline">
+							<input type="radio" name="skipPartWhenNoPallet" ng-model="station.skipPartWhenNoPallet" value="1" ng-disabled="state == 4" > 是
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="skipPartWhenNoPallet" ng-model="station.skipPartWhenNoPallet" value="0" ng-disabled="state == 4"> 否
+						</label>
+					</div>
+				</div>
+
+			</fieldset>
+			<fieldset  ng-if="reachPositionFlag && !isMatchingCombiningType">
+				<legend><span class="label label-badge label-primary">端拾器信息</span></legend>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达左侧X坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.centerReachLeft" class="form-control"   d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.centerReachLeft')" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达左侧X坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.edgeReachLeft" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.edgeReachLeft')" ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达右侧X坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.centerReachRight" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.centerReachRight')" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达右侧X坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.edgeReachRight" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.edgeReachRight')" ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达上方Y坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.centerReachTop" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.centerReachTop')" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达上方Y坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.edgeReachTop" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.edgeReachTop')" ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达下方Y坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.centerReachBottom" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.centerReachBottom')" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达下方Y坐标</label>
+					<div class="col-md-3">
+						<input type="text" d-require ng-model="station.edgeReachBottom" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.edgeReachBottom')" ng-readonly="state == 4">
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset  ng-if="polishWaitStationsFlag || polishExcludeStationsFlag ">
+				<legend><span class="label label-badge label-primary">打磨工位参数</span></legend>
+				<div class="form-group">
+					<label class="col-sm-2">打磨等待依赖工位</label>
+					<div  class="col-md-3">
+						<input type="text" ng-model="station.polishWaitStations"  class="form-control"   d-maxlength="128" ng-readonly="state == 4">
+					</div>
+					<div  class="col-sm-1" style="width: 1%">
+						<button ng-if="polishWaitStationsFlag" class="btn-link" type="button"  >
+							<i class="icon icon-question" title="多个工位用“,”号分割。&#10;在工件边缘打磨1（P01000）点击打磨按钮时，如果工件边缘打磨2（P02000）或工件上表面打磨1（P11000）工位在打磨中，&#10;则缓存“开始打磨工件”报文和路径；工件边缘打磨2或或工件上表面打磨1完成打磨后，自动发送缓存的打磨报文。各个工位配置示例如下:&#10;P01000：P02000,P11000&#10;P02000：P01000&#10;P11000：P01000"></i>
+						</button>
+					</div>
+
+					<label class="col-sm-2">打磨互斥工位</label>
+					<div class="col-md-3">
+						<input type="text"  ng-model="station.polishExcludeStations" class="form-control"  d-maxlength="128" ng-readonly="state == 4">
+					</div>
+			        <div  class="col-sm-1" style="width: 1%">
+						<button ng-if="polishExcludeStationsFlag" class="btn-link" type="button"  >
+							<i class="icon icon-question" title="多个工位用“,”号分割。&#10;工件边缘打磨2工位（P02000）工作时，工件上表面打磨1工位（P11000）不能发送打磨任务。各个工位配置示例如下:&#10;P02000：P11000&#10;P11000：P02000"></i>
+						</button>
+					</div>
+				</div>
+			</fieldset>
+
+			<div ng-if="isOtherShow">
+			<fieldset ng-if="(isMatchingCombiningType||screwToleranceFlag||codingPositionFlag||visionShareFolderFlag||visionTemplatesShareFoldersFlag||
+			codeContentShareFolderFlag||isLastStationFlag||sortingStrategyFlag1||sortingStrategyFlag2||grabPartDistanceFlag||virtualPalletStopModeFlag||
+			stackStationNoFlag||maximumStopDurationFlag||putPartDistanceFlag||carryAwayStrategyFlag||returnPartInfoTypeFlag)  && !otherInformationFlag">
+				<div ng-if="!(isMatchingCombiningType && stationLevel === 2) && !otherInformationFlag">
+					<legend><span class="label label-badge label-primary">其他信息</span></legend>
+					<div class="form-group">
+						<label class="col-sm-2" ng-if="((screwToleranceFlag && !(isMatchingCombiningType && station.stationLevel ===1))||
+						(isMatchingCombiningType && station.stationLevel ===3)) && !station3OtherInformationFlag"><span style="color:red"> *</span>丝杠误差值</label>
+						<div class="col-md-3" ng-if="(screwToleranceFlag && !(isMatchingCombiningType && station.stationLevel ===1)) && !station3OtherInformationFlag">
+							<div class="input-group">
+								<input type="text" d-require ng-model="station.screwTolerance" class="form-control"  d-pattern-double="-1" d-min="-99999999.99" ng-blur="saveDoubleDecimal('station.screwTolerance')" ng-readonly="state == 4">
+								<span class="input-group-addon"> mm</span>
+							</div>
+						</div>
+						<!--<label class="col-sm-2" ng-if="codingPositionFlag">打码基准点位置</label>-->
+						<!--<div class="col-md-3"  ng-if="codingPositionFlag">-->
+						<!--<select class="form-control" ng-model="station.codingPosition" d-dic="origin_position"></select>-->
+						<!--</div>-->
+
+				</div>
+					<div ng-if="!(isMatchingCombiningType && station.stationLevel ===3)">
+						<div class="form-group"   ng-if="visionShareFolderFlag ||  (isMatchingCombiningType && station.stationLevel ===1)">
+							<label class="col-sm-2">{{vision_interface_type == 1 ? '视觉系统HTTP网址前缀' : '视觉报文共享文件夹根目录'}}</label>
+							<div class="col-md-8">
+								<input type="text" d-require="visionShareFolderRequired" ng-model="station.visionShareFolder" class="form-control" ng-change="getVisionFolder()"
+									   d-maxlength="255" ng-readonly="state == 4">
+							</div>
+							<div class="col-md-2" ng-if="vision_interface_type != 1"><button class="btn" ng-click="testCommunication()" >测试通讯</button></div>
+						</div>
+					</div>
+					<div ng-if="stationLevel == 3 && !(isMatchingCombiningType && station.stationLevel ===3)">
+						<div class="form-group"   ng-if="visionShareFolderFlag ||  (isMatchingCombiningType && station.stationLevel ===1)">
+							<label class="col-sm-2"></label>
+							<div class="col-md-8" style="margin-bottom: 10px;color: #0a67fb">
+								使用的“{{vision_interface_type == 1 ? '视觉系统HTTP网址前缀' : '视觉报文共享文件夹根目录'}}”为{{file_path}}
+							</div>
+						</div>
+					</div>
+				<div class="form-group" ng-if="(visionTemplatesShareFoldersFlag && !(isMatchingCombiningType && station.stationLevel ===1)) ||station3OtherInformationFlag">
+					<label class="col-sm-2">{{vision_interface_type == 1 ? '视觉系统模板HTTP网址前缀' : '视觉模板共享文件夹根目录'}}</label>
+					<div class="col-md-8">
+						<input type="text" ng-model="station.visionTemplatesShareFolders" class="form-control" d-maxlength="1000" ng-readonly="state == 4">
+					</div>
+					<div class="col-md-2" ng-if="vision_interface_type != 1"><button class="btn" ng-click="testTempCommunication()">测试通讯</button></div>
+				</div>
+				<div class="form-group" ng-if="codeContentShareFolderFlag2 && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2">{{station.stationType =='1601'?'打码系统接口网址':'打码内容共享文件夹根目录'}}</label>
+					<div class="col-md-8">
+						<input type="text" ng-model="station.codeContentShareFolder" class="form-control" d-maxlength="1000" ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group" ng-if="visionSenderBeanNameFlag || (isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2">视觉报文发送器bean名称</label>
+					<div class="col-md-8">
+						<input type="text" ng-model="station.visionSenderBeanName" class="form-control" d-maxlength="1000" ng-readonly="state == 4">
+					</div>
+				</div>
+				<div class="form-group" ng-if="!(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2" ng-if="putPartDistanceFlag"><span style="color:red"> *</span>放置工件点与分拣工位出口距离</label>
+					<div class="col-md-3" ng-if="putPartDistanceFlag">
+						<div class="input-group">
+							<input type="text" d-require ng-model="station.putPartDistance" class="form-control" d-pattern-int ng-readonly="state == 4">
+							<span class="input-group-addon"> mm</span>
+						</div>
+					</div>
+					<label class="col-sm-2" ng-if="sortingStrategyFlag"><span style="color:red"> *</span>分拣策略</label>
+					<div class="col-md-3" ng-if="sortingStrategyFlag" ng-init="d_cannot_choose = station.stationType==1101?-1:6">
+						<select class="form-control"  d-require ng-model="station.sortingStrategy" ng-change="checkAuth(station.sortingStrategy)" d-dic="sorting_strategy" d-cannot-choose="d_cannot_choose"   ng-disabled="state == 4"></select>
+					</div>
+					<!--<label class="col-sm-2" ng-if="sortingStrategyFlag2"><span style="color:red"> *</span>分拣策略</label>
+                       <div class="col-md-3" ng-if="sortingStrategyFlag2">
+                           <select class="form-control" d-require ng-model="station.sortingStrategy" d-dic="sorting_strategy"></select>
+                       </div>-->
+				</div>
+				<div class="form-group" ng-if="(grabPartDistanceFlag || virtualPalletStopModeFlag) && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2" ng-if="grabPartDistanceFlag"><span style="color:red"> *</span>抓取点与分拣工位出口距离</label>
+					<div class="col-md-3" ng-if="grabPartDistanceFlag">
+						<div class="input-group">
+							<input type="text" d-require ng-model="station.grabPartDistance" class="form-control" d-pattern-int ng-readonly="state == 4">
+							<span class="input-group-addon"> mm</span>
+						</div>
+					</div>
+					<label class="col-sm-2"  ng-if="virtualPalletStopModeFlag">(虚拟)钢板停靠方式</label>
+					<div class="col-md-3" ng-if="virtualPalletStopModeFlag">
+						<label class="radio-inline">
+							<input type="radio" name="virtualPalletStopMode" ng-model="station.virtualPalletStopMode" value="2" ng-disabled="state == 4"> 左撞线停
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="virtualPalletStopMode" ng-model="station.virtualPalletStopMode" value="3" ng-disabled="state == 4"> 右撞线停
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="virtualPalletStopMode" ng-model="station.virtualPalletStopMode" value="4" ng-disabled="state == 4"> 左停靠
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="virtualPalletStopMode" ng-model="station.virtualPalletStopMode" value="5" ng-disabled="state == 4"> 右停靠
+						</label>
+					</div>
+				</div>
+				<div class="form-group" ng-if="(stackStationNoFlag || maximumStopDurationFlag)  && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2" ng-if="stackStationNoFlag"><!-- <span style="color:red" > *</span> -->码盘工位编号</label>
+					<div class="col-md-3" ng-if="stackStationNoFlag">
+						<input type="text" ng-model="station.stackStationNo" class="form-control"   d-maxlength="40" ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2" ng-if="maximumStopDurationFlag"><span style="color:red"> *</span>最长停靠时间</label>
+					<div class="col-md-3" ng-if="maximumStopDurationFlag">
+						<div class="input-group">
+							<input type="text" d-require ng-model="station.maximumStopDuration" class="form-control" d-pattern-int ng-readonly="state == 4">
+							<span class="input-group-addon"> s</span>
+						</div>
+					</div>
+				</div>
+
+					<div class="form-group" ng-if="findPalletScopeFlag ">
+						<label class="col-sm-2" ><span style="color:red"> *</span>寻找托盘范围</label>
+						<div class="col-md-3" >
+							<label class="radio-inline">
+								<input type="radio" name="findPalletScope" ng-model="station.findPalletScope" value="0"> 在当前三级工位下寻找
+							</label>
+							<label class="radio-inline">
+								<input type="radio" name="findPalletScope" ng-model="station.findPalletScope" value="1" > 在当前二级工位下寻找
+							</label>
+						</div>
+						<label class="col-sm-2" ng-if="station.findPalletScope==1"><span style="color:red"> *</span>常规码盘机器人数量</label>
+						<div class="col-md-3" ng-if="station.findPalletScope==1">
+							<input type="text" d-require ng-model="station.normalStackRobotNums" class="form-control" d-pattern-int ng-readonly="state == 4">
+						</div>
+					</div>
+
+				<div class="form-group" ng-if="carryAwayStrategyFlag && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2" ><span style="color:red"> *</span>拉走托盘策略</label>
+					<div class="col-md-3"  >
+						<select class="form-control" ng-model="station.carryAwayStrategy" d-require d-dic="carry_away_strategy" ng-change="station.minIdlePalletQty = 0" ng-disabled="state == 4"></select>
+					</div>
+				</div>
+				<div class="form-group"  ng-if="returnPartInfoTypeFlag && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2" ><span style="color:red"> *</span>返回工件信息方式</label>
+					<div class="col-md-3" >
+						<select class="form-control" ng-model="station.returnPartInfoType" d-require d-dic="return_part_info_type" ng-disabled="state == 4"></select>
+					</div>
+				</div>
+				<div class="form-group"  ng-if="isLastStationFlag && !(isMatchingCombiningType && station.stationLevel ===1)">
+					<label class="col-sm-2">是否完工工位</label>
+					<div class="col-md-3" >
+						<label class="radio-inline">
+							<input type="radio" name="isLastStation" ng-model="station.isLastStation" value="1" ng-disabled="state == 4"> 是
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="isLastStation" ng-model="station.isLastStation" value="0" ng-disabled="state == 4"> 否
+						</label>
+					</div>
+				</div>
+				<div class="form-group"  ng-if="station.stationLevel ===1">
+						<label class="col-sm-2">钢板基准点</label>
+						<div class="col-md-3" >
+							<select class="form-control" ng-model="station.steelBasePoint" d-dic="steel_base_point"  ng-disabled="state == 4" ></select>
+						</div>
+				</div>
+				<div class="form-group"  ng-if="station.stationLevel ===1">
+						<label class="col-sm-2">识别钢板方式</label>
+						<div class="col-md-3" >
+							<select class="form-control" ng-model="station.identifySteelPlateType" d-dic="identify_steel_plate_type"  ng-disabled="state == 4" ></select>
+						</div>
+				</div>
+				<div class="form-group"  ng-if="isImmediatePalletFlag">
+						<label class="col-sm-2"><span style="color:red"> *</span>码盘工位请求托盘方式</label>
+						<div class="col-md-6" >
+							<label class="radio-inline">
+								<input type="radio" name="isImmediatePallet" ng-model="station.isImmediatePallet" value="0" ng-disabled="state == 4"> PLC请求单个工件（默认）
+							</label>
+							<label class="radio-inline">
+								<input type="radio" name="isImmediatePallet" ng-model="station.isImmediatePallet" value="1" ng-disabled="state == 4"> 视觉请求单个工件
+							</label>
+							<label class="radio-inline">
+								<input type="radio" name="isImmediatePallet" ng-model="station.isImmediatePallet" value="2" ng-disabled="state == 4"> 视觉请求多个工件
+							</label>
+						</div>
+					</div>
+					<div class="form-group" ng-if="(isMatchingCombiningType && station.stationLevel === 1) || station.stationType == '1401'">
+					<label class="col-sm-2" ng-if="(isMatchingCombiningType && station.stationLevel === 1)"><span style="color:red"> *</span>最小目标托盘位置数量</label>
+					<div class="col-md-3" ng-if="(isMatchingCombiningType && station.stationLevel === 1)">
+						<input type="text" d-require ng-model="station.minTargetPalletQty" class="form-control"  d-min="1" d-pattern-int ng-readonly="state == 4">
+					</div>
+					<label class="col-sm-2" ng-if="(isMatchingCombiningType && station.stationLevel === 1) || (station.stationType == '1401' && station.carryAwayStrategy==3)"><span style="color:red"> *</span>最小空闲托盘位置数量</label>
+					<div class="col-md-3" ng-if="(isMatchingCombiningType && station.stationLevel === 1) || (station.stationType == '1401' && station.carryAwayStrategy==3)">
+						<input type="text" d-require ng-model="station.minIdlePalletQty" class="form-control" d-min="0" d-pattern-int>
+					</div>
+				</div><div class="form-group" ng-if="(isMatchingCombiningType && station.stationLevel === 1)">
+					<label  class="col-sm-2" ><span style="color:red"> *</span>是否支持将来料托盘转换为目标托盘</label>
+					<div class="col-md-3" ng-show="isMatchingCombiningType">
+						<label class="radio-inline">
+							<input type="radio" name="isSupportSourceToTarget" ng-model="station.isSupportSourceToTarget" value="1" ng-disabled="state == 4"> 是
+						</label>
+						<label class="radio-inline">
+							<input type="radio" name="isSupportSourceToTarget" ng-model="station.isSupportSourceToTarget" value="0" ng-disabled="state == 4"> 否
+						</label>
+					</div>
+					<label class="col-sm-2" for="selectOptions">可转运工位列表</label>
+					<div class="col-md-3" style="display: flex">
+						<input type="text" class="form-control" id="selectOptions" ng-model="stationNoValue" readonly>
+						<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+							<span class="caret"></span>
+						</button>
+						<ul class="dropdown-menu" ng-click="$event.stopPropagation()" style="width: 100%">
+							<li ng-repeat="station in stationNosList">
+								<label>
+									<input type="checkbox" ng-model="station.stationNo" ng-checked="station.isCheck" ng-click="clickSelectedOptions(station)"> {{station.stationName}}
+								</label>
+							</li>
+						</ul>
+					</div>
+
+				</div>
+					<div class="form-group"
+						 ng-if=" station.stationType == '1101' || station.stationType == '1102' || station.stationType == '1201' || station.stationType == '1202' || station.stationType == '1203' || station.stationType == '1501'">
+						<label class="col-sm-2">调试设备方式</label>
+
+						<div class="col-md-8">
+							<div class="input-group" d-require>
+								<div style="margin-right: 7px;float:left;">
+									<p ng-show="debug_device_type==''||debug_device_type == null" style="color:red">
+										未勾选任意断点，表示采用无断点方式执行抓取和码放过程
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType1==1"
+											   ng-click="sub(1)">移动到钢板工件特征点位置拍照后暂停
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType2 == 2"
+											   ng-click="sub(2)">移动到钢板工件抓取点上方后不抓取工件且暂停
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType3 == 4"
+											   ng-click="sub(4)">移动到钢板工件抓取点向下贴近工件后不抓取工件且暂停
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType4 == 8"
+											   ng-click="sub(8)">移动到钢板工件抓取点抓取提起工件后不移动并暂停
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType5 == 16"
+											   ng-click="sub(16)">移动到工件托盘放置点上方后暂停
+									</p>
+									<p>
+										<input type="checkbox" name="debug_device_type"
+											   ng-checked="debugDeviceType6 == 32"
+											   ng-click="sub(32)">移动到工件托盘放置点释放工件后不移动且暂停
+									</p>
+								</div>
+
+							</div>
+
+						</div>
+				</div>
+				</div>
+			</fieldset>
+
+			</div>
+
+			<div class="form-group" style="margin-top: 10px">
+				<div class="col-sm-12 text-center">
+					<button class="btn btn-primary" d-submit="save()" ng-if="state != 4">保存</button>
+					<button class="btn" ng-click="cancel()">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

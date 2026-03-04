@@ -1,0 +1,203 @@
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-laptop" aria-hidden="true"></span> 合盘结果查询
+		</div>
+		<!--String sql = "select task_no,start_time,tasks_status from tasks";-->
+		<div class="panel-body" >
+			<form class="row">
+				<div class="form-group col-md-6">
+					<div class="input-group">
+						<span class="input-group-addon">工件放置时间</span>
+						<input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+						<span class="input-group-addon">至</span>
+
+						<input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">任务编号</span> <input
+							d-search-element="task_no-S-LIKE" ng-model="palletResult.task_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工位</span>
+						<select ng-model="palletResult.station_no3" class="form-control" d-search-element="station_no3-S-EQ">
+							<option value="">全部</option>
+							<option ng-repeat="(key, value) in stations"
+									value="{{value.station_no}}">{{value.station_name}}</option>
+						</select>
+					</div>
+				</div>
+			</form>
+			<form class="row">
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">结构件型号</span> <input
+							d-search-element="structure_model-S-LIKE" ng-model="palletResult.structure_model" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工件型号</span> <input
+							d-search-element="part_model-S-LIKE" ng-model="palletResult.part_model" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">目标托盘编号</span> <input
+							d-search-element="target_pallet_no-S-LIKE" ng-model="palletResult.target_pallet_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">目标托盘中控编号</span> <input
+							d-search-element="target_ccs_pallet_no-S-LIKE" ng-model="palletResult.target_ccs_pallet_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+			</form>
+			<form class="row" style="margin-top: 5px">
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">来料托盘编号</span> <input
+							d-search-element="source_pallet_no-S-LIKE" ng-model="palletResult.source_pallet_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">来料托盘中控编号</span> <input
+							d-search-element="source_ccs_pallet_no-S-LIKE" ng-model="palletResult.source_ccs_pallet_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">码盘状态</span>
+						<select   d-dic="sorted_state"  ng-model="palletResult.status"  class="form-control"  d-search-element="status-s-eq" d-all="1"></select>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<button type="submit" d-search-submit="query()"
+							class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<!--<button type="submit" d-search-submit="query()"
+							class="btn btn-primary">导出</button>-->
+				</div>
+			</form>
+		</div>
+	</div>
+	<div class="panel"  >
+		<div class="panel-heading">
+			<span class="icon icon-th-list" aria-hidden="true"></span> 合盘结果列表
+		</div>
+		<div class="panel-body" style="overflow-y: auto;" id="combiningPallet">
+			<table class="table table-bordered datatable"   >
+				<thead>
+				<tr>
+					<th class="text-center"data-width="20">序号</th>
+					<th class="text-center"data-width="50">任务编号</th>
+					<th class="text-center" data-width="50">结构件型号</th>
+					<th class="flex-col text-center" data-width="80">层号</th>
+					<th class="flex-col text-center" data-width="80">工件序号</th>
+					<th class="flex-col text-center" data-width="150">工件型号</th>
+					<th class="flex-col text-center" data-width="120">工件缩略图</th>
+					<th class="flex-col text-center" data-width="100">工件尺寸类型</th>
+					<th class="flex-col text-center" data-width="150">工件放置时间</th>
+					<th class="flex-col text-center" data-width="150">码盘状态</th>
+					<th class="flex-col text-center" data-width="120">一级工位名称</th>
+					<th class="flex-col text-center" data-width="100">三级工位编号</th>
+					<th class="flex-col text-center" data-width="100">目标托盘位置</th>
+					<th class="flex-col text-center" data-width="150">目标托盘编号</th>
+					<th class="flex-col text-center" data-width="150">目标托盘中控编号</th>
+					<th class="flex-col text-center" data-width="100">来料托盘位置</th>
+					<th class="flex-col text-center" data-width="150">来料托盘编号</th>
+					<th class="flex-col text-center" data-width="150">来料托盘中控编号</th>
+				</tr>
+				</thead>
+
+				<tbody>
+				<tr ng-repeat="palletResult in palletResults.rows" >
+					<td class="text-center">{{(palletResults.currentPage - 1) * (palletResults.pageSize) + ($index + 1)}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.task_no}}">{{palletResult.task_no}}</td>
+
+					<td class="text-center colWidthOmitted" title="{{palletResult.structure_model}}">{{palletResult.structure_model}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.layer_number}}">{{palletResult.layer_number}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.sort_number}}">{{palletResult.sort_number}}</td>
+
+					<td class="text-center colWidthOmitted" title="{{palletResult.part_model}}">{{palletResult.part_model}}</td>
+					<td class="text-center">
+						<!--	<div class="demo-image__preview" id="matching_table{{$index}}">
+                                <el-image style="width: 100px;height: 30px" :src="url" class="img-thumbnail"
+                                          :preview-src-list="srcList"></el-image>
+                            </div>-->
+						<img ng-src=" {{palletResult.imgPath}}" width="100px" style="max-height: 50px;max-width: 120px " onerror="this.src='images/error.png'" class="img-thumbnail controllbtn"
+							 ng-click="viewMatchingPic('{{palletResult.imgPath}}')" alt="缩略图">
+					</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.size_type_name}}">{{palletResult.size_type_name}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.matching_time}}">{{palletResult.matching_time|date:'yyyy-MM-dd HH:mm:ss'}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.statusStr}}" >{{palletResult.statusStr}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.station_name}}">{{palletResult.station_name}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.station_no3}}">{{palletResult.station_no3}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.target_pallet_position_no}}">{{palletResult.target_pallet_position_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.target_pallet_no}}">{{palletResult.target_pallet_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.target_ccs_pallet_no}}">{{palletResult.target_ccs_pallet_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.source_pallet_position_no}}">{{palletResult.source_pallet_position_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.source_pallet_no}}">{{palletResult.source_pallet_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{palletResult.source_ccs_pallet_no}}">{{palletResult.source_ccs_pallet_no}}</td>
+				</tr>
+				</tbody>
+				<tfoot>
+				<tr>
+					<td colspan="18">
+						<div d-search-page="palletResults" class="btn-group" role="group" aria-label="..."></div>
+					</td>
+				</tr>
+				</tfoot>
+
+			</table>
+		</div>
+
+	</div>
+</div>
+<script>
+	$(function() {
+		window.onresize = function() {
+			changeDivHeight();
+		}
+		function changeDivHeight() {
+			<!--获取可视窗口高度并为特定数据设置高度-->
+			var h = document.documentElement.clientHeight;
+			$('#combiningPallet').css({'max-height': (h - 300) + 'px'});
+		}
+		changeDivHeight();
+	});
+</script>
+<style>
+	.datatable-head{
+		margin-top: -35px;
+	}
+
+	.datatable-rows{
+		margin-top: 30px;
+	}
+	.datatable > .scroll-wrapper {
+		position: absolute;
+		width: 80%;
+		bottom: 10px;
+	}
+</style>

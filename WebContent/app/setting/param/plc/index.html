@@ -1,0 +1,102 @@
+<style>
+    #a1 td {
+        display: table-cell;
+        vertical-align: middle
+    }
+</style>
+<script type="text/javascript" src="js/freezeTable.js"></script>
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> PLC配置管理
+        </div>
+        <div class="panel-body" id="plcParams">
+            <div class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">名称</span>
+                        <input ng-model="plc_name" d-search-element="plc_name-s-LIKE" class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">类型</span>
+                        <input ng-model="plc_type" d-search-element="plc_type-s-EQ" class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" ng-click="add()" class="btn btn-success">新增</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> PLC配置列表
+        </div>
+        <div style="overflow: auto;min-height:140px;" id="table_div">
+            <table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                <thead>
+                <tr>
+                    <th class="text-center">名称</th>
+                    <th class="text-center">类型</th>
+                    <th class="text-center">IP地址</th>
+                    <th class="text-center">端口</th>
+              <!--      <th class="text-center">区块/Slave ID</th>
+                    <th class="text-center">机架</th>
+                    <th class="text-center">插槽</th>-->
+                    <th class="text-center" style="width: 300px;" >操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="page in pages.rows">
+                    <td class="text-center" title="{{page.plc_name}}" style="text-overflow:ellipsis">{{page.plc_name}}</td>
+                    <td class="text-center" title="{{page.plc_type}}" style="text-overflow:ellipsis">{{page.plc_type_str}}</td>
+                    <td class="text-center" title="{{page.plc_ip}}">{{page.plc_ip}}</td>
+                    <td class="text-center" title="{{page.plc_post}}">{{page.plc_post}}</td>
+               <!--     <td class="text-center" title="{{page.s7_block}}">{{page.s7_block}}</td>
+                    <td class="text-center" title="{{page.rack}}">{{page.rack}}</td>
+                    <td class="text-center" title="{{page.sockets}}" style="text-overflow:ellipsis">{{page.sockets}}</td>-->
+                    <td class="text-center" style="width: 250px;" >
+                        <button type="button" ng-click="startPlc(page)"
+                                ng-class="{true:'btn-success'}[page.status=='1']"
+                                class="btn btn-xs">启用</button>
+                        <button type="button" ng-click="stopPlc(page)"
+                                ng-class="{false:'btn-danger'}[page.status=='1']"
+                                class="btn btn-xs">禁用</button>
+
+                        <button type="button" ng-click="edit(page.id)" class="btn btn-sm btn-primary">
+                            修改
+                        </button>
+                        <button type="button" ng-click="del(page.id)" class="btn btn-sm btn-danger delBtn">
+                            删除
+                        </button>
+                        <button type="button" ng-click="showDetails(page.id,page.plc_type)" class="btn btn-sm btn-danger delBtn">
+                            查看子配置
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div d-search-page="pages" class="btn-group"></div>
+    </div>
+</div>
+<script>
+    var logDebug = true;
+    console.log = (function (oriLogFunc) {
+        return function () {
+            if (logDebug) {
+                oriLogFunc.apply(this, arguments);
+            }
+        }
+    })(console.log);
+    window.onresize = function () {
+        var height = $(window).height();
+        $("#table_div").css('max-height', height - 160 - $('#search_area').outerHeight());
+    }
+    window.onresize();
+</script>

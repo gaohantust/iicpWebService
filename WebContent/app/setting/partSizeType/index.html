@@ -1,0 +1,127 @@
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-user" aria-hidden="true"></span> 工件尺寸管理
+        </div>
+        <div class="panel-body">
+            <form class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工件尺寸编号</span>
+                        <input ng-model="size_type_no" d-search-element="size_type_no-S-EQ"
+                                 class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工件尺寸名称</span>
+                        <input ng-model="size_type_name" d-search-element="size_type_name-S-EQ"
+                                 class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">状态</span>
+                        <select ng-model="size_type_status" d-search-element="status-S-EQ"
+                                d-dic ="standard_status"  d-all = "1"  class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" d-search-submit="query()"
+                            class="btn btn-primary">查询
+                    </button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" ng-click="edit()" class="btn btn-primary">新增</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工件尺寸管理列表
+        </div>
+        <div class="panel-body" style="overflow-y: auto;" id="size_type_datatable" ng-init="getPermissions()">
+            <table class="table table-bordered datatable">
+            <thead>
+            <tr>
+                <th class="text-center" data-width="5%">工件尺寸编号</th>
+                <th class="text-center" data-width="5%">工件尺寸名称</th>
+                <th class="text-center flex-col" data-width="120">最小长度(mm)</th>
+                <th class="text-center flex-col" data-width="120">最大长度(mm)</th>
+                <th class="text-center flex-col" data-width="120">最小宽度(mm)</th>
+                <th class="text-center flex-col" data-width="120">最大宽度(mm)</th>
+                <th class="text-center flex-col" data-width="120">最小重量(kg)</th>
+                <th class="text-center flex-col" data-width="120">最大重量(kg)</th>
+                <th class="text-center flex-col" data-width="120">最小厚度(mm)</th>
+                <th class="text-center flex-col" data-width="120">最大厚度(mm)</th>
+                <th class="text-center flex-col" data-width="160">配置特征点数量</th>
+                <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="160">打码显示方式</th>
+              <!--  <th class="text-center flex-col" data-width="160">工艺路线</th>-->
+                <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="160">配置打码数量</th>
+                <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="140">图形码长度(mm)</th>
+                <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="140">图形码宽度(mm)</th>
+                <th class="text-center flex-col" data-width="160">预估分拣时间(s)</th>
+                <th class="text-center" data-width="60">状态</th>
+                <th class="text-center" data-width="130">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="size in partSizes.rows">
+                <td class="text-center text-ellipsis">{{size.size_type_no}}</td>
+                <td class="text-center text-ellipsis">{{size.size_type_name}}</td>
+                <td class="text-center text-ellipsis">{{size.min_length}}</td>
+                <td class="text-center text-ellipsis">{{size.max_length}}</td>
+                <td class="text-center text-ellipsis">{{size.min_width}}</td>
+                <td class="text-center text-ellipsis">{{size.max_width}}</td>
+                <td class="text-center text-ellipsis">{{size.min_weight}}</td>
+                <td class="text-center text-ellipsis">{{size.max_weight}}</td>
+                <td class="text-center text-ellipsis">{{size.min_thickness}}</td>
+                <td class="text-center text-ellipsis">{{size.max_thickness}}</td>
+                <td class="text-center text-ellipsis">{{size.feature_num}}</td>
+                <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean">{{size.coding_form}}</td>
+           <!--     <td class="text-center text-ellipsis">{{size.process_route}}</td>-->
+                <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean">{{size.code_qty}}</td>
+                <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean">{{size.code_length}}</td>
+                <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean">{{size.code_width}}</td>
+                <td class="text-center text-ellipsis">{{size.forecast_sorting_time}}</td>
+                <td class="text-center text-ellipsis">{{size.status==0?'已禁用':'已启用'}}</td>
+                <td class="text-center-wrap">
+                    <button type="button" class="btn btn-sm btn-danger controllbtn" ng-show="{{size.status==1}}" ng-click="disable('{{size.id}}','{{size.size_type_no}}')">
+                        <i class="icon-edit"></i>禁用
+                    </button>
+                    <button type="button" ng-show="{{size.status==0}}" ng-click="enable('{{size.id}}','{{size.size_type_no}}')" class="btn btn-sm btn-primary controllbtn">
+                        <i class="icon-edit"></i>启用
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger controllbtn" ng-click="remove('{{size.id}}','{{size.size_type_no}}')">
+                        <i class="icon-trash"></i>删除
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+            <div class="datatable-rows" ng-if="partSizes.rows == 0" style="text-align: center">
+                未查询到匹配的数据！
+            </div>
+         </div>
+    </div>
+</div>
+<script>
+    var h = document.documentElement.clientHeight;
+    $('#size_type_datatable').css({'height':(h-215)+'px'});
+</script>
+<style>
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+</style>

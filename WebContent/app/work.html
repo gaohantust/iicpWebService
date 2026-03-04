@@ -1,0 +1,847 @@
+<style>
+    .resultClass {
+        font-weight: bold;
+        font-size: 25px;
+    }
+
+    .station_box {
+        width: 300px;
+        height: 300px;
+        padding: 20px;
+        border: 1px solid black;
+        margin: 20px;
+        background-color: darkgray;
+        cursor: pointer;
+
+        word-break: break-all;
+        flex-direction: column;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow-wrap: break-word;
+    }
+
+    .station_box span {
+        /*word-wrap: break-word; !* 或者 white-space: normal; *!*/
+        white-space: normal;
+        color: black;
+    }
+
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .station_box:last-child {
+        margin-right: 0px;
+    }
+
+    .context {
+        margin-top: 4.4%;
+        display: flex;
+    }
+
+    .context button {
+        width: 30%;
+        height: 40px;
+        font-size: 14px;
+        background-color: #0a67fb;
+        margin-left: 35%;
+        margin-top: 5%;
+        margin-bottom: 15%;
+
+    }
+
+    .context_box {
+        border: 1px solid #020811;
+        border-radius: 10px;
+        margin-left: 7%;
+        margin-right: 7%;
+        width: 84%;
+        height: 460px;
+        background-color: #ffffff;
+    }
+
+    .context_box_title {
+        color: #0c0c0c;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        height: 5%;
+    }
+
+    .context_box_info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        color: #0c0c0c;
+        height: 42%;
+        width: 80%;
+        margin-left: 3%;
+        font-size: 18px;
+    }
+
+    .context_box_formData {
+        height: 42%;
+        max-height: 42%;
+        overflow-y: auto;
+    }
+
+    .context_box_formData table {
+        table-layout: fixed;
+    }
+
+    .context_box_formData table thead {
+        position: sticky;
+        top: 0;
+        background-color: #fff; /* 可根据需要设置表头背景色 */
+        z-index: 1;
+    }
+</style>
+
+<div class="container-fluid" style="padding-left: 0px; padding-right: 0px;" ng-controller="mainPageController">
+    <ul class="nav nav-tabs" id="tabId">
+        <li ng-if="showProdLineImage" class="active"><a href="javascript:void(0)" data-target="#tab2Content1" data-toggle="tab" ng-click="changeTab()">产线图</a></li>
+        <li ng-repeat="station in stationL1s track by $index"><a href="javascript:void(0)"
+                                                                 data-target="#{{station.station_no}}" data-toggle="tab"
+                                                                 ng-click="changeTab(station)">{{station.station_name}}</a>
+        </li>
+        <li ng-repeat="stationNo1 in stationNo1s track by $index"><a href="javascript:void(0)" data-target="#pallet"
+                                                                     data-toggle="tab"
+                                                                     ng-click="queryStationName()">{{stationNo1.stationName}}</a>
+        </li>
+    </ul>
+
+    <div class="tab-content panel ">
+        <div ng-if="showProdLineImage" class="tab-pane fade active in text-center" id="tab2Content1">
+            <div class="demo-image__preview" id="prod_line_image">
+                <el-image   style="width: 100%;height: 100%"  :src="url" :preview-src-list="srcList"></el-image>
+            </div>
+        </div>
+        <div class="tab-pane fade in" style="background-color: #f7f7f7" ng-if="stationL1.station_type == 1801" id="{{stationL1.station_no}}">
+            <div class="demo-image__preview">
+                <div class="input-group" style="margin: 5px;">
+                    <span class="input-group-addon">三级工位:</span>
+                    <select ng-change="changeStationNo3(firstData.stationNo3)" ng-model="firstData.stationNo3" class="form-control"
+                            style="width: 20%">
+                        <option ng-repeat="(key,value) in stationNo3s"
+                                value="{{value}}">
+                            {{key}}
+                        </option>
+
+                    </select>
+                    <div class="col-md-2" style="margin-right: 2px">
+                        <button type="submit" ng-show="isShowBut" ng-click="confirmResult(sourceInfo.task_no,targetInfo.task_no) " class="btn btn-primary">确认码盘结果</button>
+                    </div>
+                </div>
+                <div class="context">
+                    <div style="width: 100%">
+                        <div class="context_box">
+                            <h3 class="context_box_title">来料托盘信息</h3>
+                            <div class="context_box_info">
+                                <span>任务编号：{{sourceInfo.task_no}}</span>
+                                <span>托盘位置：{{sourceInfo.source_pallet_position_no}}</span>
+                                <span>托盘位置状态：{{sourceInfo.standard_status}}</span>
+                                <span>托盘就绪状态：{{sourceInfo.pallet_state}}</span>
+                                <span>中控托盘编号：{{sourceInfo.ccs_pallet_no}}</span>
+                                <span>托盘编号：{{sourceInfo.source_pallet_no}}</span>
+                                <span>工件总数量：{{sourceInfo.totalCount}}</span>
+                            </div>
+                            <div class="context_box_formData">
+                                <table class="table table-bordered datatable freezeTable table-fixed">
+                                    <thead>
+                                    <tr>
+                                        <th class="text-center flex-col" data-width="100">工件型号</th>
+                                        <th class="text-center flex-col" data-width="100">总数量</th>
+                                        <th class="text-center flex-col" data-width="100">待分拣</th>
+                                        <th class="text-center flex-col" data-width="100">已分拣成功数量</th>
+                                        <th class="text-center flex-col" data-width="100">已分拣失败数量</th>
+                                    </tr>
+                                    </thead>
+
+                                    <tbody>
+                                    <tr ng-repeat="sourceInfoBox in sourceInfoBoxs" style="position:relative">
+                                        <td class="text-center text-ellipsis" title="{{sourceInfoBox.partModel}}">
+                                            {{sourceInfoBox.partModel}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{sourceInfoBox.total}}">
+                                            {{sourceInfoBox.total}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{sourceInfoBox.unsortedNum}}">
+                                            {{sourceInfoBox.unsortedNum}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{sourceInfoBox.successNum}}">
+                                            {{sourceInfoBox.successNum}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{sourceInfoBox.failNum}}">
+                                            {{sourceInfoBox.failNum}}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" ng-click="checkSourcePallet(firstData.stationNo3)">查看来料托盘</button>
+                        </div>
+                    </div>
+                    <div style="width: 100%">
+                        <div class="context_box">
+                            <h3 class="context_box_title">目标托盘信息</h3>
+                            <div class="context_box_info">
+                                <span>任务编号：{{targetInfo.task_no}}</span>
+                                <span>托盘位置：{{targetInfo.target_pallet_position_no}}</span>
+                                <span>托盘位置状态：{{targetInfo.standard_status}}</span>
+                                <span>托盘就绪状态：{{targetInfo.pallet_state}}</span>
+                                <span>中控托盘编号：{{targetInfo.target_ccs_pallet_no}}</span>
+                                <span>托盘编号：{{targetInfo.target_pallet_no}}</span>
+                                <span>已码放工件数量：{{targetInfo.count}}</span>
+                            </div>
+                            <div class="context_box_formData">
+                                <table class="table table-bordered datatable freezeTable table-fixed">
+                                    <thead>
+                                    <tr>
+                                        <th class="text-center flex-col" data-width="100">工件型号</th>
+                                        <th class="text-center flex-col" data-width="100">所需数量</th>
+                                        <th class="text-center flex-col" data-width="100">已码放</th>
+                                    </tr>
+                                    </thead>
+
+                                    <tbody>
+                                    <tr ng-repeat="targetInfoBox in targetInfoBoxs" style="position:relative">
+                                        <td class="text-center text-ellipsis" title="{{targetInfoBox.part_model}}">
+                                            {{targetInfoBox.trimmed_part_model}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{targetInfoBox.total_count}}">
+                                            {{targetInfoBox.total_count}}
+                                        </td>
+                                        <td class="text-center text-ellipsis" title="{{targetInfoBox.status_5_count}}">
+                                            {{targetInfoBox.status_5_count}}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" ng-click="checkTargetPallet(firstData.stationNo3)">查看目标托盘</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div ng-if="stationL1.is_sorting_type && stationL1.station_no == station_no" id="{{stationL1.station_no}}"
+             class="tab-pane fade in">
+
+            <div class="input-group" style="margin: 5px;">
+                <span class="input-group-addon">停靠位:</span>
+                <select ng-change="changeOption()" ng-model="selectStationNo.station_no" class="form-control"
+                        style="width: 20%">
+                    <option ng-repeat="realStation in sub_station_list"
+                            value="{{realStation.station_no}}">
+                        {{realStation.station_no + '（' + realStation.station_name + '）'}}
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-horizontal" style="overflow-x: hidden;">
+                <fieldset>
+                    <!--	<legend><span class="label label-badge label-primary">套料图</span></legend>-->
+
+                    <div class="form-group">
+                        <div class="col-md-12 text-center" ng-show="stationL2.casing_model!=''">
+                            <div class="demo-image__preview" id="iicp_image_sorting">
+                                <el-image style="width: 100%; height: 100%" :src="url"
+                                          :preview-src-list="srcList"></el-image>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center" ng-show="stationL2.casing_model==''">
+                            <div style="width: 100%;height: 300px;background-color: #0c0c0c"></div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="resultClass">
+                    <legend><span class="label label-badge label-primary">分拣结果</span></legend>
+                    <div class="form-group">
+                        <div class="col-sm-3 text-left" style="color: #797979;">工件总数量：{{tabData.qty}}</div>
+                        <div class="col-sm-3 text-left" style="color: #817D82">需抓取数量：{{tabData.need_grab_qty}}
+                        </div>
+                        <div class="col-sm-3 text-left" style="color: #42D4D3">待抓取数量：{{tabData.num_1}}</div>
+                        <div class="col-sm-3 text-left" style="color: #C6C6C8">无工件数量：{{tabData.num1}}</div>
+
+                        <!--								<div class="col-sm-2 text-left" style="color: #FF323E">抓取失败数量：{{tabData.num3}}</div>-->
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-3 text-left" style="color: #D45BD7">未识别数量：{{tabData.num2}}</div>
+                        <!--								<div class="col-sm-2 text-left" style="color: #FFD683">码盘失败数量：{{tabData.num4}}</div>-->
+                        <div class="col-sm-3 text-left" style="color: #FFD683">分拣（码盘）失败数量：{{tabData.num3}}</div>
+                        <div class="col-sm-3 text-left" style="color: #93FF4A">分拣（码盘）成功数量：{{tabData.num5}}</div>
+                        <div class="col-sm-3 text-left" style="color: #ef1548">无法分拣数量：{{tabData.num4}}</div>
+                        <!--								<div class="col-sm-2 text-left" style="color: #452D6B">跳过工件数量：{{tabData.num98_99}}</div>-->
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-3 text-left" style="color: rgba(232,118,118,0.76);">
+                            行程受限无法抓取数量：{{tabData.num7}}
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="form-group" style="margin-top: 20px">
+                    <div class="col-sm-12 text-center">
+                        <button class="btn btn-danger" ng-click="stopSortingFJ()" title="手动结束任务" ng-disabled="tabData.pause_status == 1 || tabData.pause_status == 2">
+                            结束任务
+                        </button>
+<!--                        <button class="btn btn-danger" ng-click="coerceReportWork(stationL2)" title="手动报工">-->
+<!--                            强制报工-->
+<!--                        </button>-->
+                        <button class="btn btn-danger" ng-click="pauseWork(stationL2)" title="只会结束视觉任务，不给中控报工"  ng-disabled="tabData.force_finish_status == 1 || tabData.force_finish_status == 2">
+                            暂停任务
+                        </button>
+                        <!--<button class="btn btn-danger" ng-click="simulationSecuritySign(stationL2)" title="模拟视觉发送安全信号">-->
+                            <!--模拟安全信号-->
+                        <!--</button>-->
+                        <button class="btn" ng-click="virtualPallet()" ng-if="stationL2.station_type == 1201"
+                                title="打开页面，可查看正在放置到虚拟托盘的工件信息">虚拟托盘信息
+                        </button>
+                        <button class="btn btn-primary" ng-if="tabData.gotPositionNotReturnResultSize > 0"
+                                ng-click="confirmPalletResult(station)" title="确认分拣结果">确认分拣结果
+                        </button>
+                        <button class="btn" ng-click="refresh();load();" title="刷新">刷新</button>
+                    </div>
+                </div>
+
+                <fieldset class="resultClass" ng-show="tabData.disabled_stations">
+                    <legend><span class="label label-badge label-primary">已禁用的三级工位</span></legend>
+                    <div class="form-group">
+                        <div class="col-sm-12 text-left" style="color: #d91414;">三级工位：{{tabData.disabled_stations}}</div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+
+        <div ng-if="(stationL1.is_stack_type && stationL1.station_no == station_no || stationL1.station_type == '1603')"
+             id="{{stationL1.station_no}}" class="tab-pane fade in">
+            <div class="input-group" style="margin: 5px;">
+                <span class="input-group-addon">停靠位:</span>
+                <select ng-change="changeOption()" ng-model="selectStationNo.station_no" class="form-control"
+                        style="width: 20%">
+                    <option ng-repeat="realStation in sub_station_list"
+                            value="{{realStation.station_no}}">
+                        {{realStation.station_no + '（' + realStation.station_name + '）'}}
+                    </option>
+
+                </select>
+            </div>
+            <div class="panel-heading" style="margin-top: 20px">
+                <span class="icon icon-th-list"
+                      aria-hidden="true"></span>托盘工件列表{{current_batch_0 != '' ? '【当前批次号：' + current_batch_0 + '】' : ''}}
+            </div>
+            <div class="panel-body">
+                <div class="col-md-12 text-right">
+                    <!--<button  ng-click="batchSkip()" class="btn btn-warning" title="选择不需分拣的工件，手动跳过" ng-show=" current_batch!='' && current_batch!=undefined && current_batch!=current_batch_0 && tabData.length>0">批量跳过</button>-->
+                    <button ng-click="batchSkip()"
+                            ng-if="tabData.length>0&&(stationL1.is_stack_type?tabData[0].status!=5:tabData[0].status!=3) "
+                            class="btn btn-warning" title="选择删除无需{{stationL1.is_stack_type?'码盘':'打码'}}工件，手动删除">删除无需{{stationL1.is_stack_type?'码盘':'打码'}}工件
+                    </button>
+                    <button ng-click="stopSortingMP()" class="btn btn-danger" title="手动结束钢板分拣">
+                        强制结束
+                    </button>
+                    <button class="btn btn-primary" ng-if="gotPositionNotReturnResultSize > 0"
+                            ng-click="confirmPalletResult(station)" title="确认{{(stationL1.is_stack_type?'码盘':'打码')}}结果">确认{{stationL1.is_stack_type?'码盘':'打码'}}结果
+                    </button>
+                    <!--<button  ng-click="coerceReportWork()" class="btn btn-danger" title="强制报工">强制结束钢板分拣</button>-->
+                    <!--<button ng-click="simulationSecuritySign(station)" class="btn btn-danger" title="模拟视觉发送安全信号">模拟安全信号-->
+                    <button ng-click="selectBatch()" class="btn btn-primary" title="可以选择需要查看的批次">选择批次
+                    </button>
+                </div>
+            </div>
+            <table
+                    class="table table-bordered table-hover table-striped table-condensed tabledata">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width:50px;"><input type="checkbox" ng-click="selAll()"
+                                                                       ng-checked="isSelAll()"></th>
+                    <th class="text-center" width="10%">批次号</th>
+                    <th class="text-center" width="10%">批次生成时间</th>
+                    <th class="text-center" width="6%">批次顺序号</th>
+                    <th class="text-center" width="10%">任务编号</th>
+                    <th class="text-center" width="8%">套料图型号</th>
+                    <th class="text-center" width="6%">子托盘编号</th>
+                    <th class="text-center" width="8%">虚拟托盘位置</th>
+                    <th class="text-center" width="105px">工件缩略图</th>
+                    <th class="text-center" width="10%">工件型号</th>
+                    <th class="text-center" width="6%">工件序号</th>
+                    <th class="text-center" width="6%">打码状态</th>
+                    <th class="text-center" width="10%">分拣时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="palletInfor in tabData track by $index">
+                    <td class="text-center"><input type="checkbox" ng-checked="isSel(palletInfor)"
+                                                   ng-click="addSel(palletInfor)"></td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.parent_id}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.a_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.a_number}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.task_no}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.casing_model}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.sub_pallet_no}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.pallet_position_no}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">
+                        <div class="demo-image__preview" id="current_batch_table{{$index}}"  style="text-align: center">
+                            <el-image style="width: 100px;" :src="url" :preview-src-list="srcList"></el-image>
+                        </div>
+                    </td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.part_model}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.new_sort_number}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">{{palletInfor.coding_status_str}}</td>
+                    <td class="text-center" ng-click="addSel(palletInfor)">
+                        {{palletInfor.start_time | date:'yyyy-MM-dd HH:mm:ss'}}
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot ng-if="tabData.length == 0">
+                <tr>
+                    <td colspan="20" class="text-center">
+                        <div class="btn-group">
+                            <div>未查询到匹配的数据！</div>
+                        </div>
+                    </td>
+                </tr>
+                </tfoot>
+            </table>
+
+        </div>
+
+        <!-- 人工分拣 -->
+        <div ng-if="stationL1.is_manual_sorting_type && stationL1.station_no == station_no"
+             id="{{stationL1.station_no}}" class="tab-pane fade in">
+            <div class="container">
+                <div ng-repeat="realStation in sub_station_list" class="station_box " ng-click="viewManualStation(realStation)">
+                    <span style="font-size: 32px;">{{realStation.parent_name}}</span>
+                    <span>二级工位：{{realStation.station_no + '（' + realStation.station_name + '）'}}</span>
+                    <span>分拣方式：{{realStation.manual_sort_type_str}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 钢板自动打码-->
+        <div ng-if="stationL1.is_coding_type && stationL1.station_no == station_no &&  stationL1.station_type =='1601'" id="{{stationL1.station_no}}"
+             class="tab-pane fade in">
+
+            <div class="input-group" style="margin: 5px;">
+                <span class="input-group-addon">停靠位:</span>
+                <select ng-change="changeOption()" ng-model="selectStationNo.station_no" class="form-control"
+                        style="width: 20%">
+                    <option ng-repeat="realStation in sub_station_list"
+                            value="{{realStation.station_no}}">
+                        {{realStation.station_no + '（' + realStation.station_name + '）'}}
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-horizontal" style="overflow-x: hidden;">
+                <fieldset>
+                    <!--	<legend><span class="label label-badge label-primary">套料图</span></legend>-->
+                    <div class="form-group">
+                        <div class="col-md-12 text-center" ng-show="stationL2.casing_model!=''">
+                            <div class="demo-image__preview" id="iicp_image_coding">
+                                <el-image style="width: 100%; height: 100%" :src="url"
+                                          :preview-src-list="srcList"></el-image>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center" ng-show="stationL2.casing_model==''">
+                            <div style="width: 100%;height: 300px;background-color: #0c0c0c"></div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="resultClass">
+                    <legend><span class="label label-badge label-primary">打码结果</span></legend>
+                    <div class="form-group">
+                        <div class="col-sm-3 text-left" style="color: #797979;">工件总数量：{{tabData.total_count}}</div>
+                        <div class="col-sm-3 text-left" style="color: #817D82">需打码数量：{{tabData.num}}</div>
+                        <div class="col-sm-3 text-left" style="color: #42D4D3">待打码数量：{{tabData.num00}}</div>
+                        <div class="col-sm-3 text-left" style="color: #FFD683">打码失败数量：{{tabData.num0}}</div>
+
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-3 text-left" style="color: #93FF4A">打码成功数量：{{tabData.num1}}</div>
+                        <div class="col-sm-3 text-left" style="color: #ef1548">异常报警数量：{{tabData.num2}}</div>
+
+                        <div class="col-sm-3 text-left" style="color: #D45BD7">配置打码失败数量：{{tabData.num3+tabData.num98+tabData.num99}}</div>
+                        <div class="col-sm-3 text-left" style="color: #d06969;">无需打码数量：{{tabData.num4}}</div>
+
+
+                    </div>
+                </fieldset>
+
+                <div class="form-group" style="margin-top: 20px">
+                    <div class="col-sm-12 text-center">
+                        <!--<button ng-if="tabData.codeMachineType=='5'" class="btn btn-danger" ng-click="stopSortingFJ()" title="手动结束钢板分拣">-->
+                        <button  class="btn btn-danger" ng-click="stopSortingFJ()" title="手动结束钢板分拣">
+                            强制结束钢板分拣
+                        </button>
+                        <button class="btn btn-danger" ng-click="coerceReportWorkCode(stationL2)" title="手动报工">
+                            强制报工
+                        </button>
+                        <button class="btn" ng-click="refresh();load();" title="刷新">刷新</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工件边缘打磨-->
+        <div  id="{{stationL1.station_no}}" ng-show="stationL1.station_type == 1901 && stationL1.station_no == station_no">
+            <div class="panel-body">
+                <div class="form-group col-md-3">
+                    <div class="input-group" style="margin: 5px;">
+                        <span class="input-group-addon">第一次打磨磨具:</span>
+                        <select  ng-model="polisher_select_value1" class="form-control"    ng-change="changePolisher1(p.id)">
+                            <option value="" selected="selected">请选择</option>
+                            <option ng-repeat="p in polishers" value="{{p.id}}">  {{p.name}}  </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group" style="margin: 5px;">
+                        <span class="input-group-addon">第二次打磨磨具:</span>
+                        <select  ng-model="polisher_select_value2" class="form-control"    ng-change="changePolisher2(p.id)">
+                            <option value="" selected="selected">请选择</option>
+                            <option ng-repeat="p in polishers" value="{{p.id}}">  {{p.name}}  </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2" style="margin-right: 2px;margin: 5px;">
+                    <button  class="btn btn-primary" ng-click="startPolish1()" d-auth="start_polisher_button">开始打磨</button>
+                </div>
+            </div>
+            <div style=" display:block;width: 100%;height: 130px;font-size:18px; background-color:#F1F1C3;" class="panel-body">
+                <div class="alert alert-warning text-center" style="margin-bottom: 5px;" ng-show="!warn_str==''" ng-bind="warn_str">
+                </div>
+                <div class="alert alert-danger text-center" style="margin-bottom: 5px;" ng-show="!error_str==''" ng-bind="error_str">
+                </div>
+                <div class="alert alert-info text-center" style="margin-bottom: 5px;" ng-show="!info_str==''" ng-bind="info_str">
+                </div>
+            </div>
+            <div class="container-fluid"  style="padding-right: 0;padding-left: 0;margin-top: 6px;">
+                <div class="panel">
+                    <div class="panel-heading" >
+                        <span class="icon icon-list" aria-hidden="true"></span> 工件匹配模版
+                        <div class="panel-body">
+                            <form class="row" style="margin-top: -20px;">
+                                <div class="col-md-5"></div>
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">工件型号</span>
+                                        <input ng-model="part_model1"   class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" ng-click="partTemplatesQuery1()"  class="btn btn-success">查询</button>
+                                    <button type="submit" ng-click="partTemplatesReset1()" class="btn ">重置</button>
+                                    <button type="submit" ng-click="selectAll1()" class="btn btn-success">全选</button>
+                                    <button type="submit" ng-click="unSelectAll1()" class="btn">全不选</button>
+                                    <button type="submit" ng-click="batchRemoveTemplate()" class="btn btn-danger">批量删除</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body" style="overflow-y: auto ">
+                        <div class="panel panelDivParent" ng-repeat="part_template in part_templates track by $index" >
+                            <div class="panel-body panelDivSub"   title="{{part_template.part_model}}"  ng-class="{highlight:part_template.selected==1}" >
+                                <div class="refresh_class" ng-show="part_template.status == 1">
+                                    <i class="icon icon-lg icon-refresh" ng-click="reparsePart(part_template,1)"   title="解析配置失败"> </i>
+                                </div>
+                                <div class="demo-image__preview" id="standard_part_tab{{$index}}" style="text-align: center;">
+                                    <el-image style="width: 150px;height: 100px; " :src="url" class="img-thumbnail"
+                                              :preview-src-list="srcList"></el-image>
+                                </div>
+                                <div style=" font-size: 16px;cursor: pointer;text-align: center;" >
+                                    <img  class="imageIcon" ng-src="{{part_template.selected==1?'images/checked.jpg':'images/nochecked.jpg'}}" ng-click="changeSelected1($index)">
+                                    <i class="icon icon-lg icon-trash" ng-click="removeTemplate(part_template)"  title="删除模板"> </i>
+                                    <span ng-click="changeSelected1($index)">{{part_template.part_model|textLengthSet:true:'13'}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid" style="padding-right: 0;padding-left: 0;margin-top: 6px;">
+                <div class="panel">
+                    <div class="panel-heading" >
+                        <span class="icon icon-list" aria-hidden="true"></span> 未生成模版的工件
+                        <div class="panel-body">
+                            <form class="row" style="margin-top: -20px;">
+                                <div class="col-md-5"></div>
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">工件型号</span>
+                                        <input ng-model="part_model2"   class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" ng-click="partTemplatesQuery2()"  class="btn btn-success">查询</button>
+                                    <button type="submit" ng-click="partTemplatesReset2()" class="btn ">重置</button>
+                                    <button type="submit" ng-click="selectAll2()" class="btn btn-success">全选</button>
+                                    <button type="submit" ng-click="unSelectAll2()" class="btn">全不选</button>
+                                    <button type="submit" ng-click="batchCreateTemplate()" class="btn btn-success">批量生成</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body" style="overflow-y: auto ">
+                        <div class="panel panelDivParent" ng-repeat="part_template in un_part_templates track by $index"  >
+                            <div class="panel-body panelDivSub" title="{{part_template.id}}"   ng-class="{highlight:part_template.selected==1}" >
+                                <div class="refresh_class" ng-show="part_template.status == 1">
+                                    <i class="icon icon-lg icon-refresh" ng-click="reparsePart(part_template,2)"   title="解析配置失败"> </i>
+                                </div>
+                                <div class="demo-image__preview" id="un_standard_part_tab{{$index}}" style="text-align: center;">
+                                    <el-image style="width: 150px;height: 100px;" :src="url" class="img-thumbnail"
+                                              :preview-src-list="srcList"></el-image>
+                                </div>
+                                <div style=" font-size: 16px;cursor: pointer;text-align: center;" >
+                                    <img  class="imageIcon" ng-src="{{part_template.selected==1?'images/checked.jpg':'images/nochecked.jpg'}}" ng-click="changeSelected2($index)">
+                                    <i class="icon icon-lg icon-plus" ng-click="createTemplate(part_template)"   title="生成模板"> </i>
+                                    <span ng-click="changeSelected2($index)">{{part_template.id|textLengthSet:true:'13'}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 生成工件模板工位打磨-->
+        <div  id="{{stationL1.station_no}}" ng-show="stationL1.station_type == 1911 && stationL1.station_no == station_no">
+<!--            <div class="panel-body">-->
+<!--                <div class="form-group col-md-3">-->
+<!--                    <div class="input-group" style="margin: 5px;">-->
+<!--                        <span class="input-group-addon">第一次打磨磨具:</span>-->
+<!--                        <select  ng-model="polisher_select_value1" class="form-control"    ng-change="changePolisher1(p.id)">-->
+<!--                            <option value="" selected="selected">请选择</option>-->
+<!--                            <option ng-repeat="p in polishers" value="{{p.id}}">  {{p.name}}  </option>-->
+<!--                        </select>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="form-group col-md-3">-->
+<!--                    <div class="input-group" style="margin: 5px;">-->
+<!--                        <span class="input-group-addon">第二次打磨磨具:</span>-->
+<!--                        <select  ng-model="polisher_select_value2" class="form-control"    ng-change="changePolisher2(p.id)">-->
+<!--                            <option value="" selected="selected">请选择</option>-->
+<!--                            <option ng-repeat="p in polishers" value="{{p.id}}">  {{p.name}}  </option>-->
+<!--                        </select>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="col-md-2" style="margin-right: 2px;margin: 5px;">-->
+<!--                    <button  class="btn btn-primary" ng-click="startPolish1()" d-auth="start_polisher_button">开始打磨</button>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div style=" display:block;width: 100%;height: 130px;font-size:18px; background-color:#F1F1C3;" class="panel-body">-->
+<!--                <div class="alert alert-warning text-center" style="margin-bottom: 5px;" ng-show="!warn_str==''" ng-bind="warn_str">-->
+<!--                </div>-->
+<!--                <div class="alert alert-danger text-center" style="margin-bottom: 5px;" ng-show="!error_str==''" ng-bind="error_str">-->
+<!--                </div>-->
+<!--                <div class="alert alert-info text-center" style="margin-bottom: 5px;" ng-show="!info_str==''" ng-bind="info_str">-->
+<!--                </div>-->
+<!--            </div>-->
+            <div class="container-fluid"  style="padding-right: 0;padding-left: 0;margin-top: 6px;">
+                <div class="panel">
+                    <div class="panel-heading" >
+                        <span class="icon icon-list" aria-hidden="true"></span> 工件匹配模版
+                        <div class="panel-body">
+                            <form class="row" style="margin-top: -20px;">
+                                <div class="col-md-5"></div>
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">工件型号</span>
+                                        <input ng-model="part_model1"   class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" ng-click="newPartTemplatesQuery1()"  class="btn btn-success">查询</button>
+                                    <button type="submit" ng-click="partTemplatesReset1()" class="btn ">重置</button>
+                                    <button type="submit" ng-click="selectAll1()" class="btn btn-success">全选</button>
+                                    <button type="submit" ng-click="unSelectAll1()" class="btn">全不选</button>
+                                    <button type="submit" ng-click="batchRemoveTemplate()" class="btn btn-danger">批量删除</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body" style="overflow-y: auto ">
+                        <!-- 空状态提示 -->
+                        <div ng-if="!part_templates || part_templates.length === 0"
+                             class="text-center"
+                             style="padding: 25px; color: #999; font-size: 16px;">
+                            <i class="icon icon-lg icon-inbox" style="font-size: 48px; margin-bottom: 15px;"></i>
+                            <p>未推送工件模板</p>
+                        </div>
+
+
+                        <div class="panel panelDivParent" ng-repeat="part_template in part_templates track by $index" >
+                            <div class="panel-body panelDivSub"   title="{{part_template.part_model}}"  ng-class="{highlight:part_template.selected==1}" >
+                                <div class="refresh_class" ng-show="part_template.status == 1">
+                                    <i class="icon icon-lg icon-refresh" ng-click="reparsePart(part_template,1)"   title="解析配置失败"> </i>
+                                </div>
+                                <div class="demo-image__preview" id="standard_part_tab1911{{$index}}" style="text-align: center;">
+                                    <el-image style="width: 150px;height: 100px; " :src="url" class="img-thumbnail"
+                                              :preview-src-list="srcList"></el-image>
+                                </div>
+                                <div style=" font-size: 16px;cursor: pointer;text-align: center;" >
+                                    <img  class="imageIcon" ng-src="{{part_template.selected==1?'images/checked.jpg':'images/nochecked.jpg'}}" ng-click="changeSelected1($index)">
+                                    <i class="icon icon-lg icon-trash" ng-click="removeTemplate(part_template)"  title="删除模板"> </i>
+                                    <span ng-click="changeSelected1($index)">{{part_template.part_model|textLengthSet:true:'13'}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid" style="padding-right: 0;padding-left: 0;margin-top: 6px;">
+                <div class="panel">
+                    <div class="panel-heading" >
+                        <span class="icon icon-list" aria-hidden="true"></span> 未生成模版的工件
+                        <div class="panel-body">
+                            <form class="row" style="margin-top: -20px;">
+                                <div class="col-md-5"></div>
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">工件型号</span>
+                                        <input ng-model="part_model2"   class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" ng-click="newPartTemplatesQuery2()"  class="btn btn-success">查询</button>
+                                    <button type="submit" ng-click="partTemplatesReset2()" class="btn ">重置</button>
+                                    <button type="submit" ng-click="selectAll2()" class="btn btn-success">全选</button>
+                                    <button type="submit" ng-click="unSelectAll2()" class="btn">全不选</button>
+                                    <button type="submit" ng-click="newBatchCreateTemplate()" class="btn btn-success">批量生成</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-body" style="overflow-y: auto ">
+                        <div class="panel panelDivParent" ng-repeat="part_template in un_part_templates track by $index"  >
+                            <div class="panel-body panelDivSub" title="{{part_template.id}}"   ng-class="{highlight:part_template.selected==1}" >
+                                <div class="refresh_class" ng-show="part_template.status == 1">
+                                    <i class="icon icon-lg icon-refresh" ng-click="reparsePart(part_template,2)"   title="解析配置失败"> </i>
+                                </div>
+                                <div class="demo-image__preview" id="un_standard_part_tab1911{{$index}}" style="text-align: center;">
+                                    <el-image style="width: 150px;height: 100px;" :src="url" class="img-thumbnail"
+                                              :preview-src-list="srcList"></el-image>
+
+                                </div>
+                                <div style=" font-size: 16px;cursor: pointer;text-align: center;" >
+                                    <img  class="imageIcon" ng-src="{{part_template.selected==1?'images/checked.jpg':'images/nochecked.jpg'}}" ng-click="changeSelected2($index)">
+                                    <i class="icon icon-lg icon-plus" ng-click="newCreateTemplate(part_template)"   title="生成模板"> </i>
+                                    <span ng-click="changeSelected2($index)">{{part_template.id|textLengthSet:true:'13'}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工件上表面打磨-->
+        <div  id="{{stationL1.station_no}}" ng-show="stationL1.station_type == 1902 && stationL1.station_no == station_no">
+            <div class="panel-body">
+                <div class="form-group col-md-3">
+                    <div class="input-group" style="margin: 5px;">
+                        <span class="input-group-addon">磨具:</span>
+                        <select  ng-model="polisher_select_value" class="form-control"   ng-change="changePolisher()">
+                            <option ng-repeat="p in polishers" value="{{p.id}}">  {{p.name}}  </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group" style="margin: 5px;">
+                        <span class="input-group-addon">工件厚度:</span>
+                        <input  ng-model="part_thickness" class="form-control" ng-change="polishPartThicknessChange()" ng-blur="polishPartThicknessBlur()" > </input>
+                    </div>
+                </div>
+                <div class="col-md-2" style="margin-right: 2px;margin: 5px;">
+                    <button  class="btn btn-primary" ng-click="startPolish2()" d-auth="start_polisher_button" >开始打磨</button>
+                </div>
+            </div>
+            <div style=" display:block;width: 100%;height: 130px;font-size:18px; background-color:#F1F1C3;" class="panel-body">
+                <div class="alert alert-warning text-center" style="margin-bottom: 5px;" ng-show="!warn_str==''" ng-bind="warn_str">
+                </div>
+                <div class="alert alert-danger text-center" style="margin-bottom: 5px;" ng-show="!error_str==''" ng-bind="error_str">
+                </div>
+                <div class="alert alert-info text-center" style="margin-bottom: 5px;" ng-show="!info_str==''" ng-bind="info_str">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .highlight {
+        background-color: rgba(44, 61, 210, 0.18);
+    }
+
+    .imageIcon{
+        width: 15px;
+        height: 15px;
+        margin-top: -2px;
+    }
+
+    .panelDivSub{
+        padding-top: 20px;
+        height: 155px;
+        box-shadow: 0px 0px 2px 2px #87affa inset;
+        position: relative;
+    }
+    .refresh_class{
+       position: absolute;
+       margin-top: -16px;
+       margin-left: 170px;
+       cursor: pointer"
+    }
+    .panelDivParent{
+        padding: 10px;
+        width: 220px;
+        height: 175px;
+        float: left;
+    }
+    .hint{
+        height:50px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        top: 8px;
+    }
+</style>
+<!--
+<script>
+ //
+    $(function() {
+
+        function changeDivHeight(){
+            var clientWidth = document.documentElement.clientWidth-240;//获取页面可见高度
+            var clientHeight = document.documentElement.clientHeight-150;//获取页面可见高度
+            $("#prod_line_image").css({
+                'max-width' : clientWidth,
+                'max-height' : clientHeight
+            });
+        }
+        changeDivHeight();
+        window.onresize = function() {
+            changeDivHeight();
+        }
+    });
+
+</script>-->

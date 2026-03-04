@@ -1,0 +1,50 @@
+<div class="container-fluid">
+	<div class="panel ">
+		<div class="panel-heading">
+			<span class="icon icon-home" aria-hidden="true"></span> PLC点位管理
+		</div>
+		<div class="panel-body">
+			<div clss="row">
+				<nav class="navbar navbar-default" role="navigation"
+					style="margin-bottom: 5px;">
+					<div class="collapse navbar-collapse no-padding"
+						style="padding-left: 0px;">
+						<form class="navbar-form navbar-left no-padding" role="search">
+							<button class="btn btn-primary" ng-click="add()">新增</button>
+						</form>
+					</div>
+				</nav>
+				
+		<table d-treegrid="depts"
+			class="table table-bordered table-hover table-striped table-condensed tabledata">
+			<thead>
+				<tr>
+					<th class="text-left" >名称</th>
+					<th class="text-center" >值</th>
+					<th class="text-center">操作</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr ng-repeat="d in depts" class="treegrid-{{d.id}} treegrid-parent-{{d.parent}}">
+					<td class="text-left">{{d.name}}</td>
+					<td class="text-center">{{d.code}}</td>
+					<td class="text-center">
+						<button type="button" ng-click="add(d)"
+							class="btn btn-sm btn-primary">
+							<i class="icon-plus"></i>新增
+						</button>
+						<button type="button" ng-click="edit(d)"
+							class="btn btn-sm btn-primary">
+							<i class="icon-edit"></i>修改
+						</button>
+						<button type="button" class="btn btn-sm btn-danger"
+							ng-click="remove(d)">
+							<i class="icon-trash"></i>删除
+						</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+	</div>
+</div>

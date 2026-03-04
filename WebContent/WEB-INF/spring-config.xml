@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+    http://www.springframework.org/schema/beans/spring-beans-3.0.xsd 
+    http://www.springframework.org/schema/tx 
+    http://www.springframework.org/schema/tx/spring-tx.xsd
+    http://www.springframework.org/schema/aop 
+    http://www.springframework.org/schema/aop/spring-aop.xsd
+    http://www.springframework.org/schema/context
+    http://www.springframework.org/schema/context/spring-context.xsd">
+	<!-- 注解支持 -->
+	<context:annotation-config />
+	<!-- 启动组件扫描，排除@Controller组件，该组件由SpringMVC配置文件扫描 -->
+	<context:component-scan base-package="com.tjpd.*" />
+<!--	<context:component-scan base-package="com.tjpd.coding.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.drawing.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.extension.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.extension.plugin.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.extension.xgxf.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.platform.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.setting.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.sortingMatching.*" />-->
+<!--	<context:component-scan base-package="com.tjpd.sortingMatching.vision.*" />-->
+	<!-- 启动切面事务处理，没有的话没法执行更新事务 -->
+	<aop:aspectj-autoproxy />
+	<aop:aspectj-autoproxy proxy-target-class="true" />
+	<bean
+		class="com.tjpd.platform.util.JdbcDecryptPropertiesFile">
+		<property name="locations">
+			<list>
+				<value>classpath:jdbc.properties</value>
+			</list>
+		</property>
+	</bean>
+	<bean id="sysConfig"
+		class="org.springframework.beans.factory.config.PropertiesFactoryBean">
+		<property name="locations" value="classpath:sysConfig.properties"></property>
+	</bean>
+	<bean id="dataSource" class="com.mchange.v2.c3p0.ComboPooledDataSource"
+		destroy-method="close">
+		<property name="driverClass" value="${driverClass}" />
+		<property name="jdbcUrl" value="${jdbcUrl}" />
+		<property name="user" value="${user}" />
+		<property name="password" value="${password}" />
+		<!-- 初始化连接池时连接数量为10个 -->
+		<property name="initialPoolSize" value="50" />
+		<!-- 允许最小连接数量为2个 -->
+		<property name="minPoolSize" value="2" />
+		<!-- 允许最大连接数量为20个 -->
+		<property name="maxPoolSize" value="100" />
+		<!-- 连接有效时间，连接超过3600秒未使用，则该连接丢弃 -->
+		<property name="maxIdleTime" value="3600" />
+		<!-- 获取连接失败后再尝试10次，再失败则返回DAOException异常 -->
+		<property name="acquireRetryAttempts" value="10" />
+		<!-- 获取下一次连接时最短间隔600毫秒，有助于提高性能 -->
+		<property name="acquireRetryDelay" value="600" />
+		<!-- 每个1200秒检查连接对象状态 -->
+		<property name="idleConnectionTestPeriod" value="1200" />
+		<!-- 获取新连接的超时时间为10000毫秒 -->
+		<property name="checkoutTimeout" value="10000" />
+    <!-- -->
+		<property name="testConnectionOnCheckin" value="true" />
+		<property name="testConnectionOnCheckout" value="false" />
+	</bean>
+
+	<bean id="entityManagerFactory"
+		class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+		<property name="dataSource" ref="dataSource" />
+		<property name="persistenceXmlLocation" value="WEB-INF/persistence.xml"></property>
+		<property name="packagesToScan" >
+			<list>
+				<value>com.tjpd.*</value>
+			</list>
+		</property>
+		<property name="persistenceProvider" ref="persistenceProvider" />
+		<property name="jpaVendorAdapter">
+			<bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
+				<property name="showSql" value="false" />
+				<property name="generateDdl" value="false" />
+			</bean>
+		</property>
+		<property name="jpaProperties">
+			<props>
+				<prop key="hibernate.dialect">${hibernate.dialect}</prop>
+				<prop key="hibernate.format_sql">false</prop>
+				<prop key="hibernate.enable_lazy_load_no_trans">true</prop>
+				<prop key="hibernate.hbm2ddl.auto">update</prop>
+				<prop key="hibernate.use_sql_comments">true</prop>
+			</props>
+		</property>
+	</bean>
+	<!-- 用于指定持久化实现厂商类 -->
+	<bean id="persistenceProvider" class="org.hibernate.ejb.HibernatePersistence" />
+	<!-- 事务管理器 -->
+	<!--<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager">
+		<property name="entityManagerFactory" ref="entityManagerFactory" />
+	</bean>-->
+	<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager">
+		<property name="entityManagerFactory" ref="entityManagerFactory" />
+	</bean>
+
+	<!-- 注解式事务 -->
+	<tx:annotation-driven transaction-manager="transactionManager" />
+	<bean id="multipartResolver"
+		class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+		<!-- 指定所上传文件的总大小不能超过200KB。注意maxUploadSize属性的限制不是针对单个文件，而是所有文件的容量之和 -->
+		<property name="maxUploadSize" value="30000000" />
+		<property name="resolveLazily" value="true" />
+	</bean>
+	<!-- 定时任务管理器 -->
+	<bean class="org.springframework.scheduling.quartz.SchedulerFactoryBean" />
+	<!-- 加载内存管理 -->
+	<bean class="com.tjpd.platform.core.LoadSysParams"/>
+
+</beans>

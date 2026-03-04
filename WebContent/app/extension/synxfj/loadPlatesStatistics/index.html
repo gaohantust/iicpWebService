@@ -1,0 +1,103 @@
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    #partCodingDiskLineChart{
+        width: 1200px;
+        height: 350px;
+        margin: 0 auto;
+    }
+</style>
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-laptop" aria-hidden="true"></span> 上料钢板数统计
+        </div>
+        <div class="panel-body" id="partCodingDisk">
+            <form class="row">
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">套料图型号</span>
+                        <input ng-model="loadPlate.casing_model" type="text" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">上料时间</span>
+                        <input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+                        <span class="input-group-addon">至</span>
+                        <input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+                    </div>
+                </div>
+                <div class=" col-md-2">
+                    <div class="btn-group">
+                        <input type="hidden" ng-model="loadPlate.viewType" />
+                        <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[loadPlate.viewType==1]" ng-click="loadPlate.viewType = 1" d-search-submit="query(1)">天</button>
+                        <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[loadPlate.viewType==2]" ng-click="loadPlate.viewType = 2" d-search-submit="query(2)">周</button>
+                        <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[loadPlate.viewType==3]" ng-click="loadPlate.viewType = 3" d-search-submit="query(3)">月</button>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" d-search-submit="query()"
+                            class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" ng-click="export()"
+                            class="btn btn-success">导出</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="partCodingDiskLineChart"></div>
+    <div class="panel-body" style="overflow-y: auto;" id="partCodingDiskStatistics">
+        <table class="table table-bordered datatable">
+            <thead>
+                <tr>
+                    <th class="text-center" data-width="110">上料时间</th>
+                    <th class="text-center" data-width="110">无钢板数量</th>
+                    <th class="text-center" data-width="110">叠料钢板数量</th>
+                    <th class="text-center" data-width="110">正常钢板数量</th>
+                    <th class="text-center" data-width="110">上料钢板总数</th>
+                    <th class="text-center" data-width="110">正常上料率</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="data in pages.rows"  style="position:relative">
+                    <td class="text-center" title="{{data.loadStartTimeStr}}">{{data.loadStartTimeStr}}</td>
+                    <td class="text-center" title="{{data.bqty}}">{{data.bqty}}</td>
+                    <td class="text-center" title="{{data.cqty}}">{{data.cqty}}</td>
+                    <td class="text-center" title="{{data.dqty}}">{{data.dqty}}</td>
+                    <td class="text-center" title="{{data.qty}}">{{data.qty}}</td>
+                    <td class="text-center" title="{{data.per}}">{{data.per}}%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    var h = document.documentElement.clientHeight;
+    $('#partCodingDiskStatistics').css({'height': (h - 530) + 'px'});
+</script>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

@@ -1,0 +1,86 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span>{{title}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <fieldset>
+                <legend><span class="label label-badge label-primary">工件信息</span></legend>
+
+                <div class="form-group">
+                    <label class="col-sm-3"><span style="color:red">* </span>	工件图(DXF):</label>
+                    <div class="col-md-8"
+                         d-upload="upload3"
+                         d-upload-types="dxf"
+                         upload-Steel="1"
+                         d-upload-callback="uploadCallback3()"
+                         d-upload-key="drawing"
+                         d-upload-id="standInfo.id "
+                         d-upload-file="standInfo.atta.file3" ></div>
+                </div>
+                <div class="form-group">
+                <div class="form-horizontal">
+                    <!--标准工件-->
+                    <div class="col-md-6">
+                        <label class="col-sm-2"><span style="color:red"> * </span>工件型号</label>
+                        <div class="col-md-5">
+                            <input class="form-control" ng-blur="findPartModel(part_model)"
+                                   d-maxlength="40"  d-require ng-model="part_model"/>
+                        </div>
+                    </div>
+                    <!--工件尺寸类型-->
+                    <div class="col-md-6">
+                        <label class="col-sm-3"><span style="color:red"></span>工件尺寸类型</label>
+                        <div class="col-md-5">
+                            <select	ng-model="size_type_no" class="form-control">
+                                <option value="">请选择</option>
+                                <option ng-repeat="partSizeType in partSizeTypeArray" value="{{partSizeType.sizeTypeNo}}">
+                                    {{partSizeType.sizeTypeName}}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                <div class="form-horizontal">
+
+                    <!--工件厚度-->
+                    <div class="col-md-6">
+                        <label class="col-sm-2"><span style="color:red"> * </span>工件厚度 </label>
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <input type="text" d-require ng-model="part_thickness" oninput="if(value<=0)value='';if(value>=30000)value=30000;"
+                                       class="form-control">
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!--工件重量-->
+                    <div class="col-md-6">
+                        <label class="col-sm-3">工件重量 </label>
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <input type="text" d-require ng-model="part_weight" oninput="if(value<=0)value='';if(value>=30000)value=30000;"
+                                       class="form-control">
+                                <span class="input-group-addon"> kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                </div>
+
+            </fieldset>
+
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" id="saveBut">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span> 手动下发任务
+        <button type="button" class="close" ng-click="cancel()">
+            <span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red">*</span>任务编号:</label>
+                <div class="col-md-6">
+                    <input type="text"  ng-model="task_no"  class="form-control" d-require>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red">*</span>套料图型号:</label>
+                <div class="col-md-6">
+                    <input type="text"  ng-model="casing_model"  class="form-control" d-require>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red">*</span>二级工位号:</label>
+                <div class="col-md-6">
+                    <select ng-model="creatTaskStation" class="form-control" d-require>
+                        <option value="" selected >请选择</option>
+                        <option ng-repeat="stationInfo in creatTaskStations" value="{{stationInfo.stationNo}}">{{stationInfo.stationNameL1}}：{{stationInfo.stationName}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" ng-repeat="taskOther in taskOthers">
+                <label class="col-sm-3">{{taskOther.name}}:</label>
+                <div class="col-md-6">
+                    <input type="text" ng-model="taskOther.value" class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+<!--                复选方框 点击选中或取消 居中-->
+                <div class="col-md-3">
+                </div>
+                <div class="col-md-6">
+                    <input type="checkbox" ng-model="isCreatTaskNow" ng-checked="isCreatTaskNow"  style="margin-top: 5px;">
+                    立即执行任务
+                    </input>
+                </div>
+
+            </div>
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

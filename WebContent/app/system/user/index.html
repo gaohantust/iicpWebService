@@ -1,0 +1,95 @@
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-user" aria-hidden="true"></span> 用户管理
+		</div>
+		<div class="panel-body">
+			<form class="row">
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">用户姓名</span> <input
+							d-search-element="NAME-S-LIKE" ng-model="name" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">用户账号</span> <input ng-model="code"
+							d-search-element="CODE-S-LIKE" type="text" class="form-control">
+					</div>
+				</div>
+				<div class="form-group col-md-2">
+					<div class="input-group">
+						<span class="input-group-addon">状态</span> <select ng-model="valid"
+							d-search-element="VALID-S-EQ" class="form-control">
+							<option value="">全部</option>
+							<option value="Y">启用</option>
+							<option value="N">禁用</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<button type="submit" d-search-submit="query()"
+						class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<button type="submit" ng-click="edit()" class="btn btn-primary">新增</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-th-list" aria-hidden="true"></span> 用户列表
+		</div>
+		<table
+			class="table table-bordered table-hover table-striped table-condensed tabledata">
+			<thead>
+				<tr>
+					<th class="text-center" d-search-order="name">用户姓名</th>
+					<th class="text-center" d-search-order="code">用户账号</th>
+					<th class="text-center" d-search-order="entity_createdate" width="120px">创建日期</th>
+					<th class="text-center" d-search-order="is_not_verify" width="150px">是否支持免登录</th>
+					<th class="text-center">Email</th>
+					<th class="text-center"d-search-order="valid" width="140px">状态</th>
+					<th class="text-center" width="320px">操作</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr ng-repeat="user in users.rows" >
+					<td class="text-center-wrap">{{user.name}}</td>
+					<td class="text-center-wrap">{{user.code}}</td>
+					<td class="text-center">{{user.entity_createdate|date : 'yyyy-MM-dd'}}</td>
+					<td class="text-center">{{user.isNotVerify}}</td>
+					<td class="text-center-wrap">{{user.email}}</td>
+					<td class="text-center">
+						<div class="btn-group">
+							<button type="button" ng-click="startUser(user)" ng-class="{true:'btn-success'}[user.valid=='Y']" class="btn btn-xs">启用</button>
+							<button type="button" ng-click="stopUser(user)" ng-class="{false:'btn-danger'}[user.valid=='Y']" class="btn btn-xs">禁用</button>
+						</div>
+					</td>
+					<td class="text-center-wrap">
+						<button type="button" ng-click="role(user.id)" class="btn btn-sm btn-success">
+							<i class="icon-cubes"></i>角色
+						</button>
+						<button type="button" ng-click="edit(user.id)" class="btn btn-sm btn-primary">
+							<i class="icon-edit"></i>修改
+						</button>
+						<button type="button" class="btn btn-sm btn-warning" ng-click="resetPasword(user.id)">
+							<i class="icon-key"></i>重置密码
+						</button>
+						<button type="button" class="btn btn-sm btn-danger" ng-click="remove(user.id,user.valid)">
+							<i class="icon-trash"></i>删除
+						</button>
+					</td>
+				</tr>
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="8">
+						<div d-search-page="users" class="btn-group" role="group" aria-label="..."></div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>

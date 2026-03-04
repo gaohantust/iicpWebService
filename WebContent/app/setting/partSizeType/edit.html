@@ -1,0 +1,333 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span>{{title}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <fieldset>
+                <legend><span class="label label-badge label-primary">基本信息</span></legend>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> * </span>工件尺寸类型编号:</label>
+                    <div class="col-md-3">
+                        <input ng-model="sizeTypeNo" d-pattern="^-?[0-9]\d*$" d-mes="该项必须是整数" d-max="2147483647"
+                               d-min="-2147483649" class="form-control" d-require/>
+                    </div>
+                    <!--</div>-->
+                    <!--<div class="form-group">-->
+                    <label class="col-sm-3"><span style="color:red"> * </span>工件尺寸类型名称:</label>
+                    <div class="col-md-3">
+                        <input ng-model="sizeTypeName" d-maxlength="20" class="form-control" d-require/>
+                    </div>
+                </div>
+                <!--长度-->
+                <div class="form-group">
+                    <label class="col-sm-3" style="padding-left: 0px;  padding-right: 0px;"> </label>
+                    <div class="col-md-2" style="  padding-right: 0px;">
+                        <!--                    <input type="text" style="width: 92px;" ng-model="min_length"  class="form-control" onkeyup="if(this.value.length==1){this.value=this.value.replace(/[^1-9]/g,'')}else{this.value=this.value.replace(/\D/g,'')}" onafterpaste="if(this.value.length==1){this.value=this.value.replace(/[^1-9]/g,'0')}else{this.value=this.value.replace(/\D/g,'')}" />-->
+                        <input type="text" style="width: 200px;" class="form-control" ng-model="minLength"
+                               d-pattern-double ng-blur="saveDoubleDecimal('minLength')"/>
+                    </div>
+                    <div class="col-md-2"
+                         style="text-align:center ; padding-left: 14px;  padding-right: 0px;font-size: 17px;margin-top: 3px">
+                        <span><=长度<</span>
+                    </div>
+                    <div class="col-md-2" style="padding-left: 0px; padding-right: 0px; ">
+                        <!--                    <input type="text" style="width: 92px;" ng-model="max_length"  class="form-control" onkeyup="if(this.value.length==1){this.value=this.value.replace(/[^1-9]/g,'')}else{this.value=this.value.replace(/\D/g,'')}" onafterpaste="if(this.value.length==1){this.value=this.value.replace(/[^1-9]/g,'0')}else{this.value=this.value.replace(/\D/g,'')}" />-->
+                        <input type="text" style="width: 200px;" ng-model="maxLength" class="form-control"
+                               d-pattern-double ng-blur="saveDoubleDecimal('maxLength')"/>
+                    </div>
+                    <label class="col-sm-1">mm</label>
+                </div>
+                <!--宽度-->
+                <div class="form-group">
+                    <label class="col-sm-3" style="padding-left: 0px;  padding-right: 0px;"> </label>
+                    <div class="col-md-2" style="  padding-right: 0px;">
+                        <input type="text" style="width: 200px;" ng-model="minWidth" d-pattern-double
+                               ng-blur="saveDoubleDecimal('minWidth')" class="form-control"/>
+                    </div>
+                    <div class="col-md-2"
+                         style="text-align:center ; padding-left: 14px;  padding-right: 0px;font-size: 17px;margin-top: 3px">
+                        <span><=宽度<</span>
+                    </div>
+                    <div class="col-md-2" style="padding-left: 0px; padding-right: 0px; ">
+                        <input type="text" style="width: 200px;" ng-model="maxWidth" d-pattern-double
+                               ng-blur="saveDoubleDecimal('maxWidth')" class="form-control"/>
+                    </div>
+                    <label class="col-sm-1">mm</label>
+                </div>
+                <!--重量-->
+                <div class="form-group">
+                    <label class="col-sm-3" style="padding-left: 0px;  padding-right: 0px;"> </label>
+                    <div class="col-md-2" style="  padding-right: 0px;">
+                        <input type="text" style="width: 200px;" d-pattern-double
+                               ng-blur="saveDoubleDecimal('minWeight')" ng-model="minWeight" class="form-control"/>
+                    </div>
+                    <div class="col-md-2"
+                         style="text-align:center ; padding-left: 14px;  padding-right: 0px;font-size: 17px;margin-top: 3px">
+                        <span><=重量<</span>
+                    </div>
+                    <div class="col-md-2" style="padding-left: 0px; padding-right: 0px; ">
+                        <input type="text" style="width: 200px;" ng-model="maxWeight" d-pattern-double
+                               ng-blur="saveDoubleDecimal('maxWeight')" class="form-control"/>
+                    </div>
+                    <label class="col-sm-1">kg</label>
+                </div>
+                <!--厚度-->
+                <div class="form-group">
+                    <label class="col-sm-3" style="padding-left: 0px;  padding-right: 0px;"> </label>
+                    <div class="col-md-2" style="  padding-right: 0px;">
+                        <input type="text" style="width: 200px;" d-pattern-double
+                               ng-blur="saveDoubleDecimal('minThickness')" ng-model="minThickness" class="form-control"/>
+                    </div>
+                    <div class="col-md-2"
+                         style="text-align:center ; padding-left: 14px;  padding-right: 0px;font-size: 17px;margin-top: 3px">
+                        <span><=厚度<</span>
+                    </div>
+                    <div class="col-md-2" style="padding-left: 0px; padding-right: 0px; ">
+                        <input type="text" style="width: 200px;" ng-model="maxThickness" d-pattern-double
+                               ng-blur="saveDoubleDecimal('maxThickness')" class="form-control"/>
+                    </div>
+                    <label class="col-sm-1">kg</label>
+                </div>
+
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">建议丝杠最小拉伸长度:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="screwMinLength" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+
+                        <label class="col-sm-3">建议丝杠最大拉伸长度:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="screwMaxLength" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2"><span style="color:red"> * </span>配置特征点数量:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <select d-require style="width: 200px;border-radius: 4px" ng-model="featureNum"
+                                        class="form-control">
+                                    <option value="">请选择</option>
+                                    <option value=0>0</option>
+                                    <option value=2>2</option>
+                                    <option value=3>3</option>
+                                    <option value=4>4</option>
+                                </select>
+                                <!--                            <span class="input-group-addon">个</span>-->
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">预估分拣时间:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="forecastSortingTime" class="form-control" d-pattern-int/>
+                                <span class="input-group-addon"> s</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2"><span style="color:red"> * </span>配置打码位置数量:</label>
+                        <div class="col-md-3">
+                            <input ng-model="code_qty" d-pattern="^-?[0-9]\d*$" d-mes="该项必须是整数" d-max="2147483647"
+                                   d-min="0" class="form-control" d-require/>
+                        </div>
+
+                        <label class="col-sm-3">打码显示方式</label>
+                        <div class="col-md-3">
+                            <select ng-model="coding_form" d-dic="coding_form" class="form-control"></select>
+                        </div>
+
+                    </div>
+                </div>
+              <!--  <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">工艺路线:</label>
+                        <div class="col-md-3">
+                            <input ng-model="processRoute" d-maxlength="200" class="form-control"/>
+                        </div>
+
+                    </div>
+                </div>
+-->
+            </fieldset>
+
+            <fieldset>
+                <legend><span class="label label-badge label-primary">打码参数</span></legend>
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-2">图形码长度大:</label>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <input type="text" ng-model="codeLength" class="form-control"
+                                   d-pattern-int/>
+                            <span class="input-group-addon"> mm</span>
+                        </div>
+
+                    </div>
+
+                    <label class="col-sm-3">图形码宽度大:</label>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <input type="text" ng-model="codeWidth" class="form-control"
+                                   d-pattern-int/>
+                            <span class="input-group-addon"> mm</span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">图形码长度中:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="codeLengthMiddle" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">图形码宽度中:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="codeWidthMiddle" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">图形码长度小:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="codeLengthSmall" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">图形码宽度小:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="codeWidthSmall" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">明码长度大:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainLength" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">明码宽度大:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainWidth" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">明码长度中:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainLengthMiddle" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">明码宽度中:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainWidthMiddle" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-2">明码长度小:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainLengthSmall" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+
+                        <label class="col-sm-3">明码宽度小:</label>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" ng-model="plainWidthSmall" class="form-control"
+                                       d-pattern-int/>
+                                <span class="input-group-addon"> mm</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+            </fieldset>
+
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" id="saveBut">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

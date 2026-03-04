@@ -1,0 +1,30 @@
+<style>
+.ztree li a > span:not(.button){
+     max-width: 210px;
+     text-overflow:ellipsis;
+     white-space: nowrap;
+     overflow: hidden;
+     display: inline-block;
+}
+</style>
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-key" aria-hidden="true"></span> 权限分配
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body">
+		<div class="row colWidthOmitted" id="form_scroll" >
+			<ul d-tree="treeAuths" d-tree-check-model="checked" d-tree-check="onCheck()" d-check-model="cm" ng-model="selectNode" class="ztree" ></ul>
+		</div>
+		<div class="row ">
+			<div class="col-sm-12 text-center">
+				<button class="btn btn-primary" ng-click="save()">保存</button>
+				<button class="btn" ng-click="cancel()">关闭</button>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+var h = document.documentElement.clientHeight;//获取页面可见高度
+document.getElementById("form_scroll").style="display:block; overflow-x:hidden;overflow-y: auto; height:"+0.7*h+"px";
+</script>

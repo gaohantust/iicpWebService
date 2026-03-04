@@ -1,0 +1,28 @@
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-sitemap" aria-hidden="true"></span> <!-- 角色编辑 -->{{title}}
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body">
+		<form class="form-horizontal" d-form>
+			<div class="form-group">
+				<label class="col-sm-2"><span style="color:red"> * </span>角色编码</label>
+				<div class="col-md-8">
+					<input type="text" d-require ng-model="role.code" class="form-control" placeholder="请输入1-40个字符" d-minlength="1" d-maxlength="40" d-pattern="^\w+$">
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2"><span style="color:red"> * </span>角色名称</label>
+				<div class="col-md-8">
+					<input type="text" d-require ng-model="role.name" class="form-control" placeholder="请输入1-40个字符" d-minlength="1" d-maxlength="40">
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 text-center">
+					<button class="btn btn-primary" d-submit="save()">保存</button>
+					<button class="btn" ng-click="cancel()">关闭</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>

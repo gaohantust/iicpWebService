@@ -1,0 +1,38 @@
+{
+  "request_code": "接收托盘就绪",
+  "request_name": "接收托盘就绪",
+  "request_time": "2023-07-06 15:28:47",
+  "request_data": {
+    "pallets": [
+      {
+        "pallet_position_no": "BP19",
+        "pallet_no": "BP19-1",
+        "pallet_status": 1,
+        "pallet_size_type": "300",
+        "partlist": [
+          {
+            "graph_code_content": "",
+            "plain_code_content": "",
+            "part_model": " 80313352",
+            "part_no": "",
+            "quantity": " 1"
+          },
+          {
+            "graph_code_content": "",
+            "plain_code_content": "",
+            "part_model": " 80313352",
+            "part_no": "",
+            "quantity": " 1"
+          },
+          {
+            "graph_code_content": "",
+            "plain_code_content": "",
+            "part_model": " 80313578",
+            "part_no": "",
+            "quantity": " 1"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,230 @@
+<div class="container-fluid" style="padding-left: 0px;padding-right: 0px">
+    <div class="panel" d-search>
+        <div class="panel-heading">
+            {{station_id=="all"?"":("【"+station_id+"工位的】")}}托盘位置管理
+            <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span
+                    class="sr-only">关闭</span></button>
+        </div>
+        <div class="panel-body">
+            <form class="row">
+            <div class="form-group col-md-3">
+                <div class="input-group">
+                    <span class="input-group-addon">所属工位</span>
+                    <select class="form-control" ng-model="own_station"   ng-change="load()">
+                        <option value="all">全部</option>
+                        <option ng-repeat="s2 in has_pallets_stations" value="{{s2.no}}"  >{{s2.name+(s2.no==station_id?'(当前工位)':'')}}</option>
+                    </select>
+
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                <div class="input-group">
+                    <span class="input-group-addon">托盘类型名称</span>
+                    <select class="form-control" ng-model="palletType"    ng-change="load()">
+                        <option value="">全部</option>
+                        <option ng-repeat="s2 in palletTypes" value="{{s2.id}}"  >{{s2.name}}</option>
+                    </select>
+
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group">
+                    <span class="input-group-addon">托盘状态</span>
+                    <select class="form-control" ng-model="palletState" d-dic="standard_status" d-all="1"  ng-change="load()"></select>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group">
+                    <span class="input-group-addon">就绪状态</span>
+                    <select class="form-control" ng-model="readyStatus" d-dic="pallet_state" d-all="1"  ng-change="load()"></select>
+                </div>
+            </div>
+            <div ng-show="isMatchingCombiningType === 'true'" class="form-group col-md-2">
+                <div class="input-group">
+                    <span class="input-group-addon">是否子托盘</span>
+                    <select class="form-control" ng-model="is_sub_pallet"  class="form-control"  d-search-element="is_sub_pallet-s-eq" ng-change="load()">
+                        <option value="">全部</option>
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+            </div>
+            <div ng-show="isMatchingCombiningType === 'true'" class="form-group col-md-2">
+                <div class="input-group">
+                    <span class="input-group-addon">是否备用工位</span>
+                    <select class="form-control" ng-model="is_standby_station"  class="form-control"  d-search-element="is_standby_station-s-eq" ng-change="load()">
+                        <option value="">全部</option>
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-8 text-right" >
+                <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                <button type="button" ng-click="edit(1)" d-auth="station_pallet_addsub" class="btn btn-primary">新增</button>
+                <button type="button" ng-click="batchCallEmptyPallet()" class="btn btn-primary"  d-auth="station_pallet_change">批量呼叫托盘</button>
+                <button type="button" ng-click="batchReplacePallet()" class="btn btn-primary" d-auth="station_pallet_change" ng-if="change_pallet_type == 0">批量更换托盘</button>
+                <button type="button" ng-click="batchDrawAwayPallet()" class="btn btn-primary" d-auth="station_pallet_change" ng-if="change_pallet_type == 0">批量拉走托盘</button>
+                <button type="button" ng-click="batchInitPallet()" class="btn btn-primary" d-auth="station_pallet_init"  >批量初始化托盘</button>
+                <button type="button" ng-click="batchEnable()" d-auth="station_enable_disable" class="btn btn-primary" >批量启用</button>
+                <button type="button" ng-click="batchDisable()" d-auth="station_enable_disable" class="btn btn-primary">批量禁用</button>
+             <!--   <button type="button" ng-click="sharePallet()" class="btn btn-primary">共用托盘</button>-->
+            </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 托盘位置管理列表
+        </div>
+        <div style="overflow: auto;min-height:450px;max-height: 550px">
+            <table
+                    freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                <thead>
+                <tr>
+                    <th width="40" class="text-center"><input type="checkbox" ng-click="selAll(palletPositions)" ng-checked="isSelAll(palletPositions)"></th>
+                    <th class="text-center" style="width:150px;">一级工位名称</th>
+                    <th class="text-center" style="width:90px;">三级工位编号</th>
+                    <th class="text-center" style="width:90px;">托盘位置编号</th>
+                    <th class="text-center" style="width:110px;">托盘位置简称</th>
+                    <th class="text-center" style="width:110px;">托盘类型名称</th>
+                    <th class="text-center" style="width:90px;">上级托盘位置编号</th>
+                    <th class="text-center" width="5%">顺序号</th>
+                    <th class="text-center" width="7%">是否虚拟托盘</th>
+                    <th ng-if="isMatchingCombiningType === 'true'" class="text-center" width="7%">是否子托盘</th>
+                    <th ng-if="isMatchingCombiningType === 'true'" class="text-center" width="7%">是否备用工位</th>
+                    <th ng-if="isMatchingCombiningType === 'true'" class="text-center" width="7%">托盘用途</th>
+                    <th class="text-center" width="5%">托盘状态</th>
+                    <th class="text-center" width="5%">就绪状态</th>
+                    <th class="text-center" width="8%">预码放工件数量</th>
+                    <th class="text-center" width="18%;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="palletPosition in palletPositions" style="position:relative">
+                    <td class="text-center"><input type="checkbox" ng-checked="isSel(palletPosition)" ng-disabled="palletPosition.parent_position_id!=''" ng-click="addSel(palletPosition)"></td>
+                    <td class="text-left text-ellipsis" title="{{palletPosition.station_name}}"
+                        style="{{'padding-left:'+(palletPosition.parent_position_id!==''?40:10)+'px'}} ">
+                        {{palletPosition.station_name}}
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{palletPosition.station_id}}">
+                        {{palletPosition.station_id}}
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{palletPosition.pallet_position_no}}">
+                        {{palletPosition.pallet_position_no}}
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{palletPosition.pallet_short_name}}">
+                        {{palletPosition.pallet_short_name}}
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{palletPosition.size_type_name2}}">
+                        {{palletPosition.size_type_name2}}
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{palletPosition.pallet_position_no2}}">
+                        {{palletPosition.pallet_position_no2}}
+                    </td>
+                    <td class="text-center ">
+                        {{palletPosition.sort_number}}
+                    </td>
+                    <td class="text-center ">
+                        {{palletPosition.is_virtual ? '是' : '否'}}
+                    </td>
+                    <td ng-if="isMatchingCombiningType === 'true'" class="text-center ">
+                        {{palletPosition.is_sub_pallet === 0 ? '否' : '是'}}
+                    </td>
+                    <td ng-if="isMatchingCombiningType === 'true'" class="text-center ">
+                        {{palletPosition.is_standby_station === 0 ? '否' : '是'}}
+                    </td>
+                    <td ng-if="isMatchingCombiningType === 'true'" class="text-center " title="{{palletPosition.pallet_usage_str}}">
+                        {{palletPosition.pallet_usage_str}}
+                    </td>
+                    <td class="text-center">
+                        {{palletPosition.parent_position_id == ''?(palletPosition.pallet_state == 0 ? '已禁用' : '已启用'):'-'}}
+                    </td>
+                    <td class="text-center">
+                        <!--{{palletPosition.parent_position_id == ''?palletPosition.ready_status_str:'-'}}-->
+                        {{palletPosition.ready_status_str}}
+                    </td>
+                    <td class="text-center">
+                        <!--{{palletPosition.parent_position_id == ''?palletPosition.ready_status_str:'-'}}-->
+                        {{palletPosition.ready_status == 1 ?palletPosition.pre_qty:"-"}}
+                    </td>
+                    <td class="text-center-wrap">
+                        <button  class='btn btn-primary btn-sm controllbtn' ng-click="edit(4,palletPosition)"><i
+                                class='icon icon-edit'></i>查看
+                        </button>
+                        <button d-auth="station_pallet_update"  class='btn btn-primary btn-sm controllbtn' ng-click="edit(2,palletPosition)" ng-disabled="palletPosition.parent_status==1
+                        ||palletPosition.parent_status==2||palletPosition.parent_status==4||palletPosition.parent_status==5||palletPosition.parent_status==6"><i
+                                class='icon icon-edit'></i>修改 <!-- ng-show="palletPosition.is_virtual==1"-->
+                        </button>
+                   <!--     <button ng-show="palletPosition.is_virtual==0" class='btn btn-primary btn-sm controllbtn' ng-click="edit(2,palletPosition)" ng-disabled="palletPosition.parent_status==1
+                        ||palletPosition.parent_status==2||palletPosition.parent_status==4||palletPosition.parent_status==5||palletPosition.parent_status==6"><i
+                                class='icon icon-edit'></i>修改
+                        </button>-->
+                        <button d-auth="station_pallet_delete" class='btn btn-danger btn-sm controllbtn' ng-click="remove(palletPosition)" ng-disabled="palletPosition.parent_status==1
+                        ||palletPosition.parent_status==2||palletPosition.parent_status==4||palletPosition.parent_status==5||palletPosition.parent_status==6"><i
+                                class='icon icon-trash'></i>删除 <!--ng-show="palletPosition.is_virtual==1"-->
+                        </button>
+                 <!--       <button ng-show="palletPosition.is_virtual==0" class='btn btn-danger btn-sm controllbtn' ng-click="remove(palletPosition)" ng-disabled="palletPosition.parent_status==1
+                        ||palletPosition.parent_status==2||palletPosition.parent_status==4||palletPosition.parent_status==5||palletPosition.parent_status==6"><i
+                                class='icon icon-trash'></i>删除
+                        </button>-->
+
+                        <button type="button" class="btn btn-sm dropdown-toggle" ng-show="palletPosition.parent_position_id == '' " data-toggle="dropdown">更多<span class="caret"></span></button>
+                        <ul class="dropdown-menu pull-right " role="menu"
+                            style="position: absolute;top:73%;">
+                            <li>
+                                <a d-auth="station_enable_disable" ng-click="changeStatus(palletPosition,palletPosition.pallet_state)">{{palletPosition.pallet_state == 0 ? '启用' : '禁用'}}</a>
+                            </li>
+                          <!--  <li  ng-show="palletPosition.is_virtual==0" ng-class="{'disabledClass':palletPosition.ready_status == 1 || palletPosition.ready_status == 2 || palletPosition.ready_status == 4|| palletPosition.ready_status == 5 || palletPosition.ready_status == 6}"  >
+                                <a ng-click="(palletPosition.ready_status == 1 || palletPosition.ready_status == 2 || palletPosition.ready_status == 4|| palletPosition.ready_status == 5 || palletPosition.ready_status == 6)?void(0):edit(3,palletPosition)">新增子托盘</a>
+                            </li>-->
+                            <li d-auth="station_pallet_addsub"  ng-class="{'disabledClass':palletPosition.ready_status == 1 || palletPosition.ready_status == 2 || palletPosition.ready_status == 4|| palletPosition.ready_status == 5 || palletPosition.ready_status == 6}"  >
+                                <a ng-click="(palletPosition.ready_status == 1 || palletPosition.ready_status == 2 || palletPosition.ready_status == 4|| palletPosition.ready_status == 5 || palletPosition.ready_status == 6)?void(0):edit(3,palletPosition)">新增子托盘</a>
+                            </li> <!--ng-show="palletPosition.is_virtual==1"-->
+                         <!--   <li ng-show="palletPosition.is_virtual==0" >
+                                <a ng-click="sharePallet(palletPosition)">共用托盘</a>
+                            </li>-->
+                            <li d-auth="station_pallet_use" >
+                                <a ng-click="sharePallet(palletPosition)">共用托盘</a> <!--ng-show="palletPosition.is_virtual==1" >-->
+                            </li>
+                            <li class="divider"></li>
+                            <li d-auth="station_pallet_change" ng-class="{'disabledClass':palletPosition.ready_status == 0 || palletPosition.ready_status == 2 || palletPosition.ready_status == 6 || palletPosition.ready_status == 9}"  >
+                                <a ng-click=" (palletPosition.ready_status == 0 || palletPosition.ready_status == 2 || palletPosition.ready_status == 6|| palletPosition.ready_status == 9)?void(0):replacePallet(palletPosition)"
+                                   title="拉走当前托盘，拉回同规格空托盘。" >更换托盘</a>
+                            </li>
+                            <li d-auth="station_pallet_change" ng-class="{'disabledClass':palletPosition.ready_status == 0 || palletPosition.ready_status == 2 || palletPosition.ready_status == 6 || palletPosition.ready_status == 9}"  >
+                                <a ng-click=" (palletPosition.ready_status == 0 || palletPosition.ready_status == 2 || palletPosition.ready_status == 6|| palletPosition.ready_status == 9)?void(0):drawAwayPallet(palletPosition)"
+                                   title="拉走当前托盘，拉回同规格空托盘。" >拉走托盘</a>
+                            </li>
+<!--                                <li ng-show="isAdmin" ng-class="{'disabledClass':palletPosition.ready_status == 2 || palletPosition.ready_status == 5}"  title="清空托盘码放数据，重置托盘状态">-->
+                            <li  d-auth="station_pallet_init" ng-class="{'disabledClass':palletPosition.ready_status == 2 || palletPosition.ready_status == 5}"  title="清空托盘码放数据，重置托盘状态">
+                                 <a  ng-click="(palletPosition.ready_status == 2 || palletPosition.ready_status == 5 )?void(0):initPallet(palletPosition)">初始化托盘</a>
+                            </li>
+                            <li d-auth="station_pallet_change" ng-if="isMatchigRole=='false' && !(isMatchingCombiningType === 'true')" ng-class="{'disabledClass':palletPosition.ready_status == 1 || palletPosition.ready_status == 2 || palletPosition.ready_status == 4||
+                            palletPosition.pallet_state==0
+                            || palletPosition.ready_status == 5 || palletPosition.ready_status == 6 || palletPosition.is_virtual == 1
+                            || (palletPosition.isSortingType==0 && palletPosition.isStackType==0)}"  >
+                                <a ng-click="(palletPosition.ready_status == 1 || palletPosition.ready_status == 2
+                                || palletPosition.ready_status == 4|| palletPosition.ready_status == 5 || palletPosition.ready_status == 6
+                                ||palletPosition.pallet_state==0|| palletPosition.is_virtual == 1 || (palletPosition.isSortingType==0 && palletPosition.isStackType==0))?void(0)
+                                :callEmptyPallet(palletPosition.id)">呼叫托盘</a>
+                            </li>
+                        </ul>
+                        <!--                            palletPosition.parent_position_id == ''&&-->
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot ng-if="palletPositions.length == 0">
+                <tr>
+                    <td colspan="{{tfootCount}}" class="text-center">
+                        <div class="btn-group">
+                            <div>未查询到匹配的数据！</div>
+                        </div>
+                    </td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </div>
+</div>

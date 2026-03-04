@@ -1,0 +1,247 @@
+<style>
+    /* .padding {padding: 5px;} */
+    .modal-dialog{width: 1300px;} /* 窗口宽度 */
+    #a2 td{display:table-cell; vertical-align:middle;}
+    #a2 td{height:70px}
+    .drag_steel_view{
+        position: relative;
+        width: 98%;
+        margin: auto;
+        border: 0px solid #4a4a4a;
+        border-radius: 2px;
+        overflow: hidden;
+        background-color: black;
+        margin-left: 1%;
+        height: 320px;
+    }
+    .hongse{
+        color:#FF2324
+    }
+    .lvse{
+        color: #5acd1a
+    }
+    .isShowCasing{
+        height: 24px;
+    }
+</style>
+<div class="container-fluid padding" d-search>
+    <div class="panel" >
+        <!--        -->
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 【{{steel.casing_model}}】的工件信息
+            <button type="button" class="close" ng-click="cancel() " >
+                <span style="color:black;" aria-hidden="true" >×</span>
+            </button>
+        </div>
+
+        <div class="panel-body" >
+            <!--    钢板图    -->
+            <div ng-class="{'isShowCasing':!isShowCasing}">
+                <button style="position:absolute;top: 47px;right: 16px;z-index:999" ng-click="changeIsShowCasing(isShowCasing)">
+                    <i class="icon" ng-class="isShowCasing?'icon-angle-up':'icon-angle-down'"></i>
+                </button>
+            </div>
+
+            <div style="position: relative" ng-show="isShowCasing">
+                <div style="width:99%;height:350px; background: black" >
+<!--                    <img id="img_view"  src="{{iicp_url+casing_image_url+steel.casing_model}}" />-->
+                    <div class="demo-image__preview"  id="casing_part_table">
+                        <el-image  :src="url" :preview-src-list="srcList" style="height:350px;"></el-image>
+                    </div>
+                </div>
+
+            </div>
+
+            <!--    查询条件    -->
+            <div class="row" style="margin-top: 5px">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工件序号</span>
+                        <input type="text" ng-model="sort_number" d-search-element="cp.sort_number-S-EQ" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">型号</span>
+                        <input type="text" ng-model="part_model" d-search-element="cp.part_model-S-LIKE" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">尺寸类型</span>
+                        <select	ng-model="size_type_no" d-search-element="cp.size_type_no-S-EQ" class="form-control">
+                            <option value="">全部</option>
+                            <option ng-repeat="partSizeType in partSizeTypeArray" value="{{partSizeType.sizeTypeNo}}">
+                                {{partSizeType.sizeTypeName}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">是否分拣</span>
+                        <select	ng-model="auto_sorting" d-search-element="cp.auto_sorting-S-EQ"
+                                   d-dic="yes_or_no"  d-all = "1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">端拾器配置状态</span>
+                        <select	ng-model="sucker_status" d-search-element="cp.sucker_status-S-EQ"
+                                   d-dic="part_sucker_status"  d-all = "1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">特征点配置状态</span>
+                        <select	ng-model="feature_status" d-search-element="cp.feature_status-S-EQ"
+                                   d-dic="part_feature_status"  d-all = "1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3"  ng-if="getPermissionsBoolean">
+                    <div class="input-group">
+                        <span class="input-group-addon">打码配置状态</span>
+                        <select	ng-model="coding_status" d-search-element="cp.coding_status-S-EQ"
+                                   d-dic="part_coding_status"  d-all = "1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工件状态</span>
+                        <select	ng-model="status" d-search-element="cp.status-S-EQ"
+                                   d-dic="part_status" d-all = "1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-12 text-center" >
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="panel" id="a2">
+        <!--   数据展示     -->
+        <div class="panel-body" style="overflow:auto;height:320px;" id="casingPart_datatable">
+            <table class="table table-bordered datatable">
+            <thead>
+            <tr>
+                <th class="text-center" data-width="40">序号</th>
+                <th class="text-center" data-width="120">缩略图</th>
+                <th class="text-center" data-width="220">工件型号</th>
+                <th class="text-center flex-col" data-width="100">厚度(mm)</th>
+                <th class="text-center flex-col" data-width="100">重量(kg)</th>
+                <th class="text-center flex-col" data-width="90">型号数量</th>
+                <th class="text-center flex-col" data-width="120">工件尺寸(mm)</th>
+                <th class="text-center flex-col" data-width="100">尺寸类型</th>
+                <th class="text-center flex-col" data-width="160">工艺路线</th>
+                <th class="text-center flex-col" data-width="100">图纸解析状态</th>
+                <th class="text-center flex-col" data-width="110">端拾器配置状态</th>
+                <th class="text-center flex-col" data-width="110">特征点配置状态</th>
+                <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="100">打码配置状态</th>
+                <th class="text-center flex-col" data-width="110">工件状态</th>
+                <th class="text-center ">操作</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr ng-repeat="page in pages.rows" style="position:relative;">
+                <!--工件序号-->
+                <td class="text-center" title="{{page.sort_number}}">{{page.sort_number}}</td>
+                <!--缩略图-->
+                <td class="text-center ">
+                      <img ng-src =" {{iicp_url+casingPart_image_url+steel.casing_model+'/'+page.sort_number+'/'+page.part_model}}"  onerror="this.src='images/error.png'"  style="max-height: 50px;max-width: 120px "  class="img-thumbnail controllbtn"
+                           ng-click="viewCasingPic('{{iicp_url+casingPart_image_url+steel.casing_model+'/'+page.sort_number+'/'+page.part_model}}')" alt="缩略图">
+                    <!--      <div class="demo-image__preview"  id="casing_part_table{{$index}}">
+                              <el-image style="width: 100px;" :src="url" :preview-src-list="srcList"></el-image>
+                          </div>-->
+
+                </td>
+                <!--型号-->
+                <td class="text-center" title="{{page.part_model}}">{{page.part_model}}</td>
+                <!--厚度(mm)-->
+                <td class="text-center text-ellipsis" title="{{page.part_thickness}}">{{page.part_thickness}}</td>
+                <!--重量(kg)-->
+                <td class="text-center text-ellipsis" title="{{page.part_weight}}">{{page.part_weight}}</td>
+                <!--型号数量-->
+                <td class="text-center text-ellipsis" title="{{page.part_model_qty}}">{{page.part_model_qty}}</td>
+                <!--工件尺寸-->
+                <td class="text-center text-ellipsis" title="{{page.part_size}}">{{page.part_size}}</td>
+                <!--尺寸类型-->
+                <td class="text-center text-ellipsis" title="{{page.size_type_name}}">{{page.size_type_name}}</td>
+                <!--工艺路线-->
+                <td class="text-center text-ellipsis" title="{{page.process_route}}">{{page.process_route}}</td>
+                <!--图纸解析状态-->
+                <td class="text-center text-ellipsis" title="{{page.parse_status_str}}">{{page.parse_status_str}}</td>
+                <!--端拾器配置状态-->
+                <td class="text-center text-ellipsis" title="{{page.sucker_status_str}}">{{page.sucker_status_str}}</td>
+                <!--特征点配置状态-->
+                <td class="text-center text-ellipsis" title="{{page.feature_status_str}}">{{page.feature_status_str}}</td>
+                <!--打码状态-->
+                <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean" title="{{page.coding_status_str}}">{{page.coding_status_str}}</td>
+                <!--状态-->
+                <td class="text-center text-ellipsis" title="{{page.status_str}}">{{page.status_str}}</td>
+                <!--操作-->
+
+                    <td class="text-center">
+                        <button type="button" ng-hide="{{page.parse_status==1}}"
+                                ng-click="viewCasingPartDetail('{{page}}')"
+                                class="btn btn-sm btn-primary controllbtn">
+                            <i class="icon-zoom-in"></i>查看
+                        </button>
+                        <div class="btn-group" ng-hide="{{page.parse_status==1||(page.casing_part_sucker_id ==''&&page.feature_status==-1&&page.coding_status==-1)}}">
+                            <button type="button" ng-hide="{{page.parse_status==1}}" class="btn btn-sm dropdown-toggle" data-toggle="dropdown">更多
+                                <span class="caret"></span></button>
+                            <ul class="dropdown-menu pull-right controllbtn" ng-hide="{{page.parse_status==1}}" role="menu" style="position: absolute;top:60%;z-index: 999">
+                                <li><a ng-click="configureSucker('{{page}}')" ng-hide="{{boo || page.casing_part_sucker_id ==''}}">配置端拾器</a></li>
+                                <li><a ng-click="configureFeaturePoints('{{page}}')" ng-hide="{{page.feature_status==-1}}" >配置特征点</a></li>
+                                <li><a ng-click="configCodings('{{page}}')" ng-if="getPermissionsBoolean" ng-hide="{{page.coding_status==-1}}">配置打码位置</a></li>
+                            </ul>
+                        </div>
+                    </td>
+
+            </tr>
+            </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="20">
+                        <div d-search-page="pages" class="btn-group"></div>
+                    </td>
+                </tr>
+                </tfoot>
+        </table>
+         <!--   <div class="datatable-rows" ng-if="pages.rows == 0" style="text-align: center">
+                未查询到匹配的数据！
+            </div>-->
+    </div>
+</div>
+</div>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .table {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

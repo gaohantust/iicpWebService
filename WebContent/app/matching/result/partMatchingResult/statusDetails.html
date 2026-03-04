@@ -1,0 +1,25 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-station" aria-hidden="true"></span>工件码盘结果状态修改
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <fieldset >
+                <div class="form-group">
+                    <label class="col-sm-2" >工件码盘结果状态</label>
+                    <div class="col-md-3"  >
+                        <select class="form-control" ng-model="sort_state" d-dic="sorted_state"></select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-group" style="margin-top: 10px">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

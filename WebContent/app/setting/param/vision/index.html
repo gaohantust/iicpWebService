@@ -1,0 +1,109 @@
+<style>
+  .form-horizontal .form-group{
+    margin-left:0px;
+    margin-right:0px;
+  }
+  .text-left {
+    text-align: left;
+    padding: 4px;
+  }
+</style>
+
+<div class="container-fluid" d-search>
+  <div class="panel">
+    <div class="panel-heading">
+      <span class="icon icon-laptop" aria-hidden="true"></span> 视觉参数
+    </div>
+  </div>
+  <div class="panel">
+    <fieldset>
+      <legend class="legend">
+        <div class="form-group">
+          <label class="col-sm-2"> <span class="label label-badge label-primary">相机参数</span></label>
+        </div>
+      </legend>
+      <div class="form-group">
+        <div class="text-right" style="margin-top: -20px;">
+          <button type="submit" style="margin-top: 1%" ng-click="addCameraConfig()" class="btn btn-primary">新增</button>
+        </div>
+      </div>
+      <table
+              class="table table-bordered table-hover table-striped table-condensed datatable"  style="table-layout: fixed;" >
+        <thead>
+        <tr>
+          <th class="text-center" data-width="30">序号</th>
+          <th class="text-center" data-width="30">钢板材质</th>
+          <th class="text-center" data-width="150">曝光时间（ms）</th>
+          <th class="text-center" data-width="120">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+
+        <tr ng-repeat="data in datas" >
+          <td class="text-center">{{$index + 1}}</td>
+          <td class="text-center" width="30%"><input class="form-control" style="text-align:left" ng-model="data.steel_material"></td>
+          <td class="text-center" width="30%"><input class="form-control" style="text-align:left" ng-model="data.exposure_time"></td>
+          <td class="text-center-wrap">
+            <button type="button" ng-click="saveCamera(data)" class="btn btn-sm btn-primary">
+              <i class="icon-edit"></i>保存
+            </button>
+            <button type="button" ng-click="delete(data)" class="btn btn-sm btn-danger">
+              <i class="icon-trash"></i>删除
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </fieldset>
+
+    <fieldset>
+      <legend class="legend">
+        <div class="form-group">
+          <label class="col-sm-2"> <span class="label label-badge label-primary">接口参数</span></label>
+        </div>
+      </legend>
+      <div class="panel-body">
+        <div class="form-horizontal" d-form>
+          <div class="form-group col-sm-6" ng-repeat="paperPage in paperPages" style="margin-top: 10px"
+               ng-init=" requiredFlag = paperPage.required==1;">
+            <label class="col-sm-4">
+              <span style="color:red" ng-if="requiredFlag"> *</span>{{paperPage.paramName}}:
+            </label>
+            <div class="col-sm-6" >
+              <div ng-switch="paperPage.displayControl">
+                <div ng-switch-when="2">
+                  <input class="form-control"  ng-model="paperPage.paramValue"  d-require="requiredFlag"   d-pattern-double="-1" d-min="-9999999999.99">
+                </div>
+                <div ng-switch-when="3">
+                  <select class="form-control" ng-if="paperPage.dictCode==null" ng-model="paperPage.paramValue"  d-require="requiredFlag"  d-dic="{{paperPage.dictCode}}" ></select>
+                  <select class="form-control" ng-if="paperPage.dictCode!=null" ng-model="paperPage.paramValue"  d-require="requiredFlag"  >
+                    <option value="">请选择</option>
+                    <option ng-repeat="listData in paperPage.listData" value="{{listData.code}}">{{listData.name}}</option>
+                  </select>
+                </div>
+                <div ng-switch-when="4">
+                  <label class="radio-inline" ng-repeat="listData in paperPage.listData">
+                    <input type="radio" name="{{paperPage.paramKey}}"  ng-model="paperPage.paramValue" value="{{listData.code}}">{{listData.name}}
+                  </label>
+                </div>
+                <div ng-switch-default>
+                  <input class="form-control"  ng-model="paperPage.paramValue"  d-require="requiredFlag"   d-maxlength="200"  />
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2 text-left" ng-if="paperPage.description != '' ">
+              <button class="btn-link" type="button"  >
+                <i class="icon icon-question" title="{{paperPage.description}}"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top: 20px">
+            <div class="col-sm-10 text-center">
+              <button class="btn btn-primary" d-submit="save()">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+</div>

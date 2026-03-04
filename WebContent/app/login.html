@@ -1,0 +1,61 @@
+<link href="css/login/style.css" type="text/css" rel="stylesheet" />
+<div class="loginTop" style="margin-left:10%">
+  <div class="loginLogo"><img src="images/logo_tjpd.png" id="loginLogo" />
+    <span class="spanFont"  id="systemName" style="vertical-align: middle;"></span></div>
+</div>
+<div class="all">
+<div class="main">
+  <div class="cont">
+    <img class="cont_tit" src="images/login/tit.jpg" />
+    <form role="form" d-form>
+    <div class="cont_m">
+      <img src="images/login/yhm.jpg" />
+      <div class="con_inp">
+       <input type="text" class="form-control" ng-model="user.code" placeholder="请输入用户名" d-require id="account">
+      </div>
+    </div>
+    <div class="cont_m" style="margin-top:15px;">
+      <img src="images/login/mm.jpg" />
+      <div class="con_inp">
+       <input type="text" onfocus="this.type='password'" class="form-control" ng-model="user.password" d-require id="password" placeholder="请输入密码">
+      </div>
+    </div>
+    <div class="but_dl">
+      <button type="submit"  class="btn btn-primary c-login-full-width" d-submit="login()">登&nbsp;&nbsp;录</button>
+    </div>
+    <div class="login-desc" style="width:252px">
+		<span style="color: red;">{{login_mes}}</span>
+	</div>
+    </form>
+  </div>
+</div>
+</div>
+<!-- <div class="main-footer text-center">
+	<strong>版权所有 @ 2019 唐山市生态环境局</strong>
+</div> -->
+<div class="main-footer text-center" style="bottom:0px;"><strong></strong></div>
+<script>
+  $(function() {
+    var imgUrl = "getImg.do";
+    var nameUrl = "params/getParams/system.do";
+    $.ajax({
+      type: "get",
+      url: imgUrl,
+      contentType: "application/json",
+      dataType : 'json',
+      success: function(data) {
+        if(data.img)
+         $("#loginLogo").attr("src", "data:image/jpeg;base64,"+data.img);
+      }
+    })
+    $.ajax({
+      type: "get",
+      url: nameUrl,
+      contentType: "application/json",
+      dataType : 'json',
+      success: function(data) {
+        document.getElementById("systemName").innerText = data[0].paramValue;
+      }
+    })
+  })
+</script>

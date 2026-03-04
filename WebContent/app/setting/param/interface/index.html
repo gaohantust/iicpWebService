@@ -1,0 +1,126 @@
+<style>
+  legend {
+    margin-bottom: 5px;
+  }
+  input{
+    text-align:center;
+  }
+  .bg{
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  table tbody {
+    display: block;
+    overflow-y: scroll;
+  }
+  table thead,
+  table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed; /**表格列的宽度由表格宽度决定，不由内容决定*/
+    text-align: center;
+  }
+  .table td {
+    padding: 2px;
+  }
+  table thead {
+    width: calc( 100% - 1em);/*表头与表格垂直对齐*/
+  }
+</style>
+<script>
+  $(function() {
+    window.onresize = function() {
+      changeDivHeight();
+    }
+    function changeDivHeight() {
+      var w = document.documentElement.clientHeight;//获取页面可见高度
+      $(".bg").css("height",w-130);
+    }
+    changeDivHeight();
+  });
+</script>
+<div class="container-fluid">
+  <div class="panel">
+    <div class="panel-heading">
+      <span class="icon icon-wrench" aria-hidden="true"></span> 数据接口参数
+    </div>
+    <div class="panel-body bg">
+      <div class="form-horizontal" d-form>
+        <div class="form-group">
+            <div class="col-md-3">
+              <select class="form-control"  ng-model="flag" >
+                <option ng-repeat="data in datas track by $index" value="{{data.id}}">{{data.group}}接口交互参数</option>
+              </select>
+            </div>
+        </div>
+        <div class="form-group "  >
+          <div  class="col-sm-12" ng-repeat="data in datas track by $index">
+            <fieldset ng-show="data.id == flag">
+              <legend class="legend">
+                <div class="form-group">
+                  <label class="col-sm-2"> <span class="label label-badge label-primary">{{data.group}}接口交互参数</span></label>
+                </div>
+              </legend>
+              <div class="form-group">
+                <div class="text-right" style="margin-top: -20px;">
+                  <i class="icon icon-save" d-submit="save({{$index}})" style="font-size: 20px;margin-right: 15px;"></i>
+                </div>
+              </div>
+              <div class="form-group"  >
+                <div class="col-sm-12" >
+                  <table class="table table-bordered table-hover table-striped">
+                    <thead>
+                    <tr>
+                      <th class="text-center" width="5px">#</th>
+                      <th class="text-center" width="17%">数据接口名称</th>
+                      <th class="text-center" width="25%" ng-if="production_environment == 0">开发环境接口URL</th>
+                      <th class="text-center" width="25%" ng-if="production_environment == 1">生产环境接口URL</th>
+                      <th class="text-center" width="25%" ng-if="production_environment == 0">扩展开发环境接口URL</th>
+                      <th class="text-center" width="25%" ng-if="production_environment == 1">扩展生产环境接口URL</th>
+                      <th class="text-center" width="5%">重试周期</th>
+                      <th class="text-center" width="5%">重试次数</th>
+                      <th class="text-center" width="6%">重试失败是否删除</th>
+                      <th class="text-center" width="7%">状态</th>
+                      <th class="text-center" width="5%">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-if="data.length==0">
+                      <td class="text-center" colspan="4">未查询到匹配的数据！</td>
+                    </tr>
+                    <tr ng-repeat="d in data.params track by $index">
+                      <td class="text-center" width="5px" style="vertical-align:middle">{{d.id}}</td>
+                      <td class="text-center" width="17%" style="font-weight: 400;word-wrap:break-word;word-break:break-all;display:table-cell; vertical-align:middle">{{d.interfaceName}}</td>
+                      <td class="text-center" width="25%" ng-if="production_environment == 0" title="{{d.devUrl}}"><input class="form-control" style="text-align:left"  ng-model="d.devUrl" d-maxlength="500"></td>
+                      <td class="text-center" width="25%" ng-if="production_environment == 1" title="{{d.prodUrl}}"><input class="form-control" style="text-align:left"  ng-model="d.prodUrl" d-maxlength="500"></td>
+                      <td class="text-center" width="25%" ng-if="production_environment == 0" title="{{d.extDevUrl}}"><input class="form-control" style="text-align:left"  ng-model="d.extDevUrl" d-maxlength="500"></td>
+                      <td class="text-center" width="25%" ng-if="production_environment == 1" title="{{d.extProdUrl}}"><input class="form-control" style="text-align:left"  ng-model="d.extProdUrl" d-maxlength="500"></td>
+                      <td class="text-center" width="5%"><input class="form-control"  ng-model="d.retryDuration" d-int></td>
+                      <td class="text-center" width="5%"><input class="form-control"  ng-model="d.retryTimes" d-int></td>
+                      <td class="text-center" width="6%">
+                        <select class="form-control" d-dic="yes_or_no" ng-model="d.retryFailedDelete"></select>
+                      </td>
+                      <td class="text-center" width="7%">
+                          <div class="btn-group">
+                            <button type="button" ng-click="updateStatus(d)" ng-class="{true:'btn-success'}[d.status==1]" class="btn btn-xs">启用</button>
+                            <button type="button" ng-click="updateStatus(d)" ng-class="{false:'btn-danger'}[d.status==1]" class="btn btn-xs">禁用</button>
+                          </div>
+                      </td>
+                      <td class="text-center" width="5%">
+                          <button type="button" class="btn btn-sm btn-danger" ng-click="remove(d.id,d.interfaceName)" title="删除重发记录">
+                            <i class="icon-trash"></i>
+                          </button>
+                      </td>
+                    </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

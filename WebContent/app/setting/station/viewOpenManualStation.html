@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html ng-app="app" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+<!--    <link type="image/x-icon" rel="shortcut icon" href="/app/setting/station/favicon.ico" />-->
+<link rel="stylesheet" href="/lib/select2/select2.css" />
+<link rel="stylesheet" href="/lib/select2/select2-bootstrap.css" />
+<!--&lt;!&ndash;引入layui&ndash;&gt;-->
+<link rel="stylesheet" href="/lib/layui/css/layui.css">
+<link rel="stylesheet" href="/lib/zui/css/zui.min.css">
+<link rel="stylesheet" ng-href="/lib/zui/theme/zui-theme-default.css">
+<link rel="stylesheet" href="/lib/ztree/css/metroStyle/metroStyle.css">
+<!--<link rel="stylesheet" href="/lib/zui/lib/datetimepicker/datetimepicker.min.css">-->
+<link rel="stylesheet" href="/lib/zui/lib/uploader/zui.uploader.min.css">
+<link rel="stylesheet" href="/lib/zui/lib/dashboard/zui.dashboard.min.css">
+<link rel="stylesheet" href="/lib/zui/lib/datatable/zui.datatable.css">
+<!--<link rel="stylesheet" href="/lib/zui/lib/datagrid/zui.datagrid.min.css">-->
+<!--<link rel="stylesheet" href="/lib/treegrid/jquery.treegrid.css">-->
+<link rel="stylesheet" href="/css/index.css">
+<link rel="stylesheet" href="/css/loading/loading.css">
+<link rel="stylesheet" href="/css/animate.css">
+<link rel="stylesheet" href="/css/iconfont.css">
+<link rel="stylesheet" href="/lib/elementUi/elementUi.css">
+
+    <script src="/lib/jquery-3.4.1.min.js"></script>
+    <script src="/lib/ztree/js/jquery.ztree.all.js"></script>
+    <script src="/lib/layui/layui.js"></script>
+    <script src="/lib/crypto-js/tripledes.js"></script>
+    <script src="/lib/crypto-js/mode-ecb.js"></script>
+    <script src="/lib/angular-1.5.11/angular.min.js"></script>
+    <script src="/lib/angular-1.5.11/angular-ui-router.js"></script>
+    <script src="/lib/angular-1.5.11/angular-animate.min.js"></script>
+    <script src="/lib/angular-1.5.11/i18n/angular-locale_zh-cn.js"></script>
+    <script src="/lib/bower-angular-translate-2.18.1/angular-translate.min.js"></script>
+    <script src="/lib/angular-bootstrap/ui-bootstrap.js"></script>
+    <script src="/lib/select2/select2.min.js"></script>
+    <script src="/lib/select2/select2_locale_zh-CN.js"></script>
+<!--    <script src="/lib/fileSaver/FileSaver.js"></script>-->
+    <script src="/lib/ng-file-upload/ng-file-upload.min.js"></script>
+    <script src="/lib/ng-file-upload/ng-file-upload-shim.min.js"></script>
+    <script src="/lib/zui/js/zui.js"></script>
+<!--    <script src="/lib/zui/lib/datetimepicker/datetimepicker.min.js"></script>-->
+<!--    <script src="/lib/zui/lib/colorpicker/zui.colorpicker.min.js"></script>-->
+<!--    <script src="/lib/zui/lib/dashboard/zui.dashboard.min.js"></script>-->
+    <script src="/lib/zui/lib/datatable/zui.datatable.js"></script>
+<!--    <script src="/lib/zui/lib/datagrid/zui.datagrid.min.js"></script>-->
+<!--    <script src="/lib/zui/lib/uploader/zui.uploader.js"></script>-->
+<!--    <script src="/lib/treegrid/jquery.treegrid.min.js"></script>-->
+<!--    <script src="/lib/echarts/echarts.min.js"></script>-->
+<!--    <script src="/lib/chuckConfirmation/boxImg.js" type="text/javascript" ></script>-->
+<!--    <script src="/lib/chuckConfirmation/drag-move.js" type="text/javascript" ></script>-->
+    <script src="/lib/vue/vue.min.js"></script>
+    <script src="/lib/elementUi/elementUi.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/config.js"></script>
+<!--    <script src="/common/util/dMap.js"></script>-->
+    <script src="/common/service/serviceModule.js"></script>
+    <script src="/common/service/messageBoxService.js"></script>
+    <script src="/common/service/commonService.js"></script>
+    <script src="/common/directive/directiveModule.js"></script>
+    <script src="/common/service/authorityService.js"></script>
+
+    <script src="/app/setting/station/viewOpenManualStaionModule.js"></script>
+</head>
+<title>人工分拣引导大屏</title>
+<style>
+    .resultClassbox{
+        position: relative;
+        width: 100%;
+        height: 450px;
+    }
+    .resultClassRight{
+        position: absolute;
+        right: 0;
+        width: 15%;
+        height: 448px;
+        font-weight: bold;
+        font-size: 18px;
+    }
+    .resultClassLeft{
+        position: absolute;
+        left: 0;
+        width: 85%;
+        height: 400px;
+    }
+    .resultClassLeft .casingInfo{
+        width: 100%;
+        height: 50px;
+    }
+    .scanInput{
+        width: 100%;
+        height: 40px;
+        display: flex;
+        justify-content: center;  /* 水平居中 */
+        align-items: center;  /* 垂直居中 */
+
+    }
+    .scanInput input {
+        padding: 6px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: 1px solid gray;
+        width: 500px;
+    }
+    .partInfo{
+        width: 100%;
+        height: 450px;
+    }
+    .buttonGroup{
+        width: 100%;
+        height: 50px;
+    }
+    .partInfoTable{
+        width: 100%;
+        height: 400px;
+    }
+    .btn.active {
+        background-color: #039BE5; /* 修改背景颜色 */
+        color: white; /* 修改文本颜色 */
+    }
+    .container{
+        max-width: 2100px;
+    }
+
+</style>
+<body ng-controller="viewOpenManualStationCtrl">
+<div class="panel" ng-click="handleClickEvent($event)" >
+    <div class="panel-heading">
+        <div>
+            <span class="icon icon-th-list" aria-hidden="true"></span> {{manualStation.parent_name}} - <span aria-hidden="true"></span>{{manualStation.station_name}}
+            {{manualStation.casing_model}}
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="resultClassbox">
+            <div class="resultClassLeft">
+                <fieldset style="margin: 0">
+                    <div class="form-group" >
+                        <div class="col-md-12 text-center" id="yt" ng-show="manualStation.casing_model!=''">
+                            <div style="height:297px" class="demo-image__preview" id="iicp_image{{manualStation.station_no}}" >
+                                <el-image style="width: 100%; height: 100%" :src="url" :preview-src-list="srcList"></el-image>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center" id="wt" ng-show="manualStation.casing_model==''">
+                            <div  style="width: 100%;height: 300px;background-color: #0c0c0c"></div>
+                        </div>
+                    </div>
+
+                </fieldset>
+                <fieldset>
+                    <div class="casingInfo">
+                        <div class="form-group " style="font-size: 16px; color: black;font-weight: 400">
+                            <div class="col-sm-4 text-left" >任务编号：{{manualStation.task_no}}</div>
+                            <div class="col-sm-4 text-left" >套料图型号：{{manualStation.casing_model}}</div>
+                            <div class="col-sm-4 text-left" >标准托盘：{{stdPallet}}</div>
+                            <div class="col-sm-4 text-left" >中控托盘编号：{{ccs_pallet_no}}</div>
+                            <div ng-show="manualStation.manual_pvc_type!=1" class="col-sm-4 text-left" >小托盘：{{pvcPallet}}</div>
+
+                            <div class="col-sm-4 text-left" >工件：{{partName==undefined?'无':partName}}</div>
+                        </div>
+                    </div>
+
+                    <div ng-if="manualStation.manual_sort_type==2"  class="casingInfoMessage" style=" height: 48px; background: #aef8ba; line-height: 50px; text-align:  center;color: red;font-size: 16px;font-weight: 900">
+                        {{scanMessage}}
+                    </div>
+                </fieldset>
+            </div>
+            <div class="resultClassRight">
+                <fieldset style="height: 100% ;margin: 0">
+                    <div style="height: 80%" class="form-group">
+                        <div  style="text-align: center; height: 20% ; color: #797979;">工件总数量：{{tabData.num==undefined?0:tabData.num}}</div>
+                        <div  style="text-align: center; height: 20% ; color: #817D82">需分拣数量：{{tabData.num1==undefined?0:tabData.num1}}</div>
+                        <div  style="text-align: center; height: 20% ; color: #42D4D3">待分拣数量：{{tabData.num1-tabData.num8-tabData.num9}}</div>
+                        <div  style="text-align: center; height: 20% ; color: #93FF4A">分拣成功数量：{{tabData.num8==undefined?0:tabData.num8}}</div>
+                        <div  style="text-align: center; height: 20% ; color: #f60622">分拣失败数量：{{tabData.num9==undefined?0:tabData.num9}}</div>
+                    </div>
+
+                    <div style="height: 20%" class="form-group" >
+                        <div class="col-sm-12 text-center">
+                            <button class="btn btn-danger" ng-click="stopSortingRGFJ()" title="手动结束钢板分拣">强制结束钢板分拣</button>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+        <div ng-if="manualStation.manual_sort_type==2" class="scanInput">
+            <input type="text" id="scannerInput" ng-model="scanContent" ng-keypress="checkEnterKey($event)" placeholder="请扫描">
+            <div class="col-sm-1"><button class="btn btn-primary" ng-click="configConnect()" title="连接配置" ng-show="sysCode=='xgxf_fj'">连接配置}</button></div>
+            <div class="col-sm-1"><button type="button"  class="btn btn-default"  ng-click="openProt()" ng-show="sysCode=='xgxf_fj'">{{isOpenPort?'打开串口':'关闭串口'}}</button></div>
+        </div>
+        <div ng-if="manualStation.manual_sort_type==1" >
+            <div class="input-group"  style="margin: -50px 0px 10px 350px">
+                <span class="input-group-addon">托盘编号:</span>
+                <select  ng-model="pallet"  class="form-control" ng-change="changePallet(pallet)" ng-if="trayNos.length == 0"
+                         style="width: 50%">
+                    <option value="">请选择</option>
+                </select>
+                <select  ng-model="pallet_position_id" ng-if="trayNos.length != 0"  class="form-control" ng-change="changePallet(pallet_position_id)"
+                         style="width: 50%">
+                    <option value="" selected="true">请选择</option>
+                    <option id="{{pallet.pallet_position_id}}" ng-repeat="pallet in trayNos"  ng-if="trayNos.length != 0" value="{{pallet.pallet_position_id}}">
+                        {{pallet.size_type_name+'('+pallet.pallet_position_id+')'}}
+                    </option>
+                </select>
+            </div>
+        </div>
+        <div class="partInfo">
+            <div class="buttonGroup">
+                <fieldset style="margin: 0">
+                    <div class="col-sm-1" >
+                        <button class="btn btn-primary" ng-click="repalcingBox()" title="更换托盘">更换托盘</button>
+                    </div>
+                    <div class="col-sm-1" >
+                        <button class="btn btn-primary" ng-click="pullingAwayBox()" title="拉走托盘">拉走托盘</button>
+                    </div>
+                    <div class="col-sm-1" >
+                        <button class="btn btn-primary" ng-click="callingBox()"  title="呼叫托盘">呼叫托盘</button>
+                    </div>
+                    <div class="col-sm-2" style="width: 10%">
+                        <button class="btn btn-primary" ng-click="batchSortingSuccessful()" title="批量分拣成功">批量分拣成功</button>
+                    </div>
+                    <div class="col-sm-2" style="width: 10%" >
+                        <button class="btn btn-danger" ng-click="batchSortingFailed()" title="批量分拣失败">批量分拣失败</button>
+                    </div>
+                </fieldset>
+
+            </div>
+            <div class="partInfoTable">
+                <fieldset style="margin: 0">
+                    <div class="container">
+                        <ul class="nav nav-tabs">
+                            <li ng-class="{'active': selectedButton === 'button1'}">
+                                <a href="javascript:void(0)" ng-click="selectButton('button1')">所有需分拣工件</a>
+                            </li>
+                            <li ng-class="{'active': selectedButton === 'button2'}">
+                                <a href="javascript:void(0)" ng-click="selectButton('button2')">已分拣工件</a>
+                            </li>
+                            <li ng-class="{'active': selectedButton === 'button3'}">
+                                <a href="javascript:void(0)" ng-click="selectButton('button3')">未分拣工件</a>
+                            </li>
+                            <li ng-class="{'active': selectedButton === 'button4'}">
+                                <a href="javascript:void(0)" ng-click="selectButton('button4')">当前标准托盘已分拣工件</a>
+                            </li>
+                            <li ng-show="manualStation.manual_pvc_type!=1" ng-class="{'active': selectedButton === 'button5'}">
+                                <a href="javascript:void(0)" ng-click="selectButton('button5')">当前小托盘已分拣工件</a>
+                            </li>
+                        </ul>
+                        <div class="panel-body" style="overflow-y: auto;height: 350px" id="manual_part_datatable">
+                            <div class="table-responsive">
+                                <table class="table table-bordered datatable">
+                                    <!-- 表头 -->
+                                    <thead>
+                                    <tr>
+                                        <th class=" text-center" data-width="80">工件序号</th>
+                                        <th class="flex-col text-center" data-width="200" >工件型号</th>
+                                        <th class="flex-col text-center" data-width="200" >工件尺寸类型</th>
+                                        <th class="flex-col text-center" data-width="200" >工件流向</th>
+                                        <th class="flex-col text-center" data-width="200" >明码内容</th>
+                                        <th class="flex-col text-center" data-width="200" >图形码内容</th>
+                                        <th class="flex-col text-center" data-width="200" >中控托盘编号</th>
+                                        <th class="flex-col text-center" data-width="200" >标准托盘编号</th>
+                                        <th class="flex-col text-center" data-width="200" >小托盘编号</th>
+                                        <th class="text-center" data-width="150" >操作</th>
+                                    </tr>
+                                    </thead>
+                                    <!-- 表体 -->
+                                    <tbody>
+                                    <tr ng-repeat="partInfo in result" style="position:relative" data-id="{{partInfo.id}}">
+                                        <td class="text-center">{{partInfo.sort_number}}</td>
+                                        <td class="text-center">{{partInfo.part_model}}</td>
+                                        <td class="text-center">{{partInfo.size_type_name}}</td>
+                                        <td class="text-center">{{partInfo.part_flow}}</td>
+                                        <td class="text-center">{{partInfo.plain_code_content}}</td>
+                                        <td class="text-center">{{partInfo.graph_code_content}}</td>
+                                        <td class="text-center">{{partInfo.ccs_pallet_no}}</td>
+                                        <td class="text-center">{{partInfo.pallet_no}}</td>
+                                        <td class="text-center">{{partInfo.pvc_box_no}}</td>
+                                        <td class="text-center" style="position: relative">
+                                            <button type="button" ng-click="sortingSuccessful('{{partInfo.id}}',1)" class="btn btn-sm btn-primary controllbtn">
+                                                <i class="icon-zoom-in"></i>分拣成功
+                                            </button>
+                                            <button type="button" ng-click="sortingFailed('{{partInfo.id}}')" class="btn btn-sm btn-danger controllbtn">
+                                                <i class="icon-trash"></i>分拣失败
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                    <tfoot ng-if="result.length == 0">
+                                    <tr>
+                                        <td colspan="8" class="text-center">
+                                            <div  class="btn-group"><div>未查询到匹配的数据！</div></div>
+                                        </td>
+                                    </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </fieldset>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

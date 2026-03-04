@@ -1,0 +1,165 @@
+<style>
+    .manger4 {
+        margin-top: 4px;
+        text-align: center;
+        /*border: 1px solid grey*/
+    }
+
+    .tab {
+        border-radius: 0px;
+    }
+
+    .tabzong {
+        background: #F1F1F1;
+        margin-left: 5px;
+
+    }
+
+    .spanWeight {
+        font-weight: bold;
+    }
+
+</style>
+<script type="text/javascript" src="js/freezeTable.js"></script>
+<div class="container-fluid" d-search style="overflow: auto;">
+    <div class="panel" style="height: 600px">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-random" aria-hidden="true"></span> 视觉接口调试
+        </div>
+        <div class="form-group">
+            <div class="manger4" style="text-align:center">
+                <ul id="nav" class="nav nav-tabs">
+                    <li ng-repeat="station in loadEnableStations" class="tabzong" id="tab{{$index}}"
+                        ng-class="{true:'active'}[currentStation.id==station.id]" ng-click="changeStation(station)">
+                        <a data-target="#{{station.stationNo}}" data-toggle="tab">{{station.stationName}}</a>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!--规整钢板/横移机-->
+                    <div class="tab-pane" id="A01000">
+                        <div style="float: left;margin-top: 50px;margin-left: 30px">
+                            <!--                            <button class="btn btn-primary" ng-click="HJDMStartCoding()">开始打码</button>-->
+                            <!--                            <button style="margin-left: 20px" class="btn btn-danger" ng-click="HJDMBatchJump()">跳过当前批次-->
+                            <!--                            </button>-->
+                        </div>
+                    </div>
+                    <!--机器人分拣-->
+                    <div class="tab-pane active" id="A11000">
+                        <div style="width:90%; text-align:left;margin-left: 50px;margin-top:30px;">
+                            <div class="input-group">
+                                <span class="input-group-addon">停靠位:</span>
+                                <select ng-model="checkStation" class="form-control" style="width: 20%">
+                                    <option ng-repeat="realStation in realStationInfo"
+                                            value="{{realStation.stationNo}}">
+                                        {{realStation.stationNo + '（' + realStation.stationName + '）'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-primary" ng-click="JQRFJStartSorting()">开始分拣</button>
+                                <button class="btn btn-primary" ng-click="JQRFJSortingComplete()">完成分拣</button>
+                            </div>
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-danger" ng-click="JQRFJForceFinishSorting()">强制结束</button>
+                                <button class="btn btn-warning" ng-click="JQRFJResetMission()">重置任务</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!--桁架分拣-->
+                    <div class="tab-pane " id="A21000">
+                        <div style="width:90%; text-align:left;margin-left: 50px;margin-top:30px;">
+                            <div class="input-group">
+                                <span class="input-group-addon">停靠位:</span>
+                                <select ng-model="checkStation" class="form-control" style="width: 20%">
+                                    <option ng-repeat="realStation in realStationInfo"
+                                            value="{{realStation.stationNo}}">
+                                        {{realStation.stationNo + '（' + realStation.stationName + '）'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-primary" ng-click="HJFJStartSorting()">开始分拣</button>
+                                <button class="btn btn-primary" ng-click="HJFJSortingComplete()">完成分拣</button>
+                            </div>
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-danger" ng-click="HJFJForceFinishSorting()">强制结束</button>
+                                <button class="btn btn-warning" ng-click="HJFJResetMission()">重置任务</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!--机器人码盘-->
+                    <div class="tab-pane" id="A31000">
+                        <div style="width:90%; text-align:left;margin-left: 50px;margin-top:30px;">
+                            <div class="input-group">
+                                <span class="input-group-addon">停靠位:</span>
+                                <select ng-model="checkStation" class="form-control" style="width: 20%">
+                                    <option ng-repeat="realStation in realStationInfo"
+                                            value="{{realStation.stationNo}}">
+                                        {{realStation.stationNo + '（' + realStation.stationName + '）'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <button style="margin-top: 50px;float: left;margin-left: 30px" class="btn btn-primary"
+                                    ng-click="JQRMPStartPallet()">开始码盘
+                            </button>
+                        </div>
+                    </div>
+                    <!--桁架码盘-->
+                    <div class="tab-pane" id="A41000">
+                        <div style="width:90%; text-align:left;margin-left: 50px;margin-top:30px;">
+                            <div class="input-group">
+                                <span class="input-group-addon">停靠位:</span>
+                                <select ng-model="checkStation" class="form-control" style="width: 20%">
+                                    <option ng-repeat="realStation in realStationInfo"
+                                            value="{{realStation.stationNo}}">
+                                        {{realStation.stationNo + '（' + realStation.stationName + '）'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-primary" ng-click="HJMPStartPallet()">开始码盘</button>
+                                <button class="btn btn-primary" ng-click="HJMPFinishPallet()">完成码盘</button>
+                            </div>
+
+                            <div style="width: 30%;float: left;margin-top: 50px">
+                                <button class="btn btn-danger" ng-click="HJMPBatchJump()">跳过当前批次</button>
+                                <button class="btn btn-warning" ng-click="HJMPResetMission()">重置任务</button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!--小件打码-->
+                    <div class="tab-pane" id="A52000">
+                        <button style="margin-top: 50px;float: left;margin-left: 30px" class="btn btn-primary"
+                                ng-click="JQRDMStartCoding()">开始打码
+                        </button>
+                    </div>
+
+                    <!--异常工件位-->
+                    <div class="tab-pane" id="A81000">
+                        <div style="float: left;margin-top: 50px;margin-left: 30px">
+                            <!--                            <button class="btn btn-primary" ng-click="HJDMStartCoding()">开始打码</button>-->
+                            <!--                            <button style="margin-left: 20px" class="btn btn-danger" ng-click="HJDMBatchJump()">跳过当前批次-->
+                            <!--                            </button>-->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

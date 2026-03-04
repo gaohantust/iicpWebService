@@ -1,0 +1,17 @@
+{
+    "request_code": "a6d4adf68fd4475c887a2def0d294db6",
+    "request_name": "发送工件模板信号",
+    "request_time": "2023-07-06 15:28:47",
+    "request_data": {
+        "station_no2": "AP01-01",
+        "generation_type": 1,
+        "use_part_data": 1,
+        "casing_model": "A",
+        "part_pipe_height": 11,
+        "parts": [
+            {
+
+            }
+        ]
+    }
+}

@@ -1,0 +1,172 @@
+<style>
+    #a1 td{display:table-cell; vertical-align:middle}
+    .enable{
+        color: green;
+    }
+    .disable{
+        color: orange;
+    }
+    .modal-dialog{width: 1200px;} /* 窗口宽度 */
+    /* 数据表格的高度 */
+    /*.table-area{*/
+    /*    !* height: 430px; *!*/
+    /*    max-height: 430px;*/
+    /*    overflow-x: hidden;*/
+    /*    overflow-y: auto;*/
+    /*}*/
+</style>
+<div class="container-fluid" d-search>
+    <div class="panel">
+
+        <div class="panel-heading" >
+            <span class="icon icon-th-list" aria-hidden="true"></span> {{title}}生产任务详情
+            <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+        </div>
+        <div class="panel-body">
+            <div class="form-horizontal" d-form>
+                <div class="form-group">
+                    <label class="col-sm-1">任务编号</label>
+                    <div class="col-md-4">
+                        <input type="text"  d-require  ng-model="tasks.task_no" class="form-control" disabled>
+                    </div>
+                    <label class="col-sm-1">套料图型号</label>
+                    <div class="col-md-4">
+                        <input type="text"  d-require  ng-model="tasks.casing_model" class="form-control" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading" >
+            <span class="icon icon-th-list" aria-hidden="true"></span>工件信息查询
+        </div>
+        <form >
+            <div class="row">
+                <div class="col-md-2" >
+                    <div class="input-group">
+                        <span class="input-group-addon">工件型号</span>
+                        <input d-search-element="part_model-S-LIKE" ng-model="part_model" type="text" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2" >
+                    <div class="input-group">
+                        <span class="input-group-addon">工件SN</span>
+                        <input d-search-element="part_no-S-LIKE" ng-model="part_no" type="text" class="form-control">
+                    </div>
+                </div>
+
+                <div class="col-md-2" style="display: none">
+                    <div class="input-group">
+                        <span class="input-group-addon">任务号</span>
+                        <input d-search-element="task_id-S-eq" ng-model="tasks_id" type="text" class="form-control">
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">图形码内容</span>
+                        <input d-search-element="graph_code_content-S-eq" ng-model="graph_code_content" type="text" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">二维码内容</span>
+                        <input d-search-element="plain_code_content-S-eq" ng-model="plain_code_content" type="text" class="form-control">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+<!--                    <button type="submit" ng-click="batchDeletePart()" class="btn btn-success"-->
+<!--                    >批量删除工件-->
+<!--                    </button>-->
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                </div>
+            </div>
+        </form>
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工件列表
+        </div>
+<!--        <div class="panel-body table-area" id="task_part_datatable" style="max-height: 350px;overflow-y:auto; ">-->
+        <div class="panel-body" style="height:calc(70vh - 70px);overflow-y: auto;" id="task_part_datatable">
+            <table class="table table-bordered datatable">
+                <thead>
+                <tr>
+                    <th class=" text-center" >工件序号</th>
+                    <th class="flex-col text-center" data-width="120" >工件型号</th>
+                    <th class="flex-col text-center" data-width="80" >工件SN</th>
+                    <th class="flex-col text-center" data-width="80" >长度</th>
+                    <th class="flex-col text-center" data-width="80" >宽度</th>
+                    <th class="flex-col text-center" data-width="80" >工件重量</th>
+                    <th class="flex-col text-center" ng-if="getPermissionsBoolean || getPermissionsBoolean=='true'" data-width="100" >图形码内容</th>
+                    <th class="flex-col text-center" ng-if="getPermissionsBoolean || getPermissionsBoolean=='true'" data-width="100" >二维码内容</th>
+                    <th class="flex-col text-center" data-width="80" >尺寸类型</th>
+                    <th class="flex-col text-center" data-width="80" >工艺路线</th>
+                    <th class="flex-col text-center" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" data-width="150" >已下发打码内容</th>
+                    <th class="flex-col text-center" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" data-width="150" >工件打码区域坐标</th>
+                    <th class="text-center" data-width="150" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" >打码位置配置状态</th>
+                    <th class="flex-col text-center" data-width="600" >其它属性</th>
+
+                    <th class="text-center" >操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="page in taskParts" style="position:relative" data-id="{{page.sort_number}}">
+                    <!--                    工件序号-->
+                    <td class="text-center" >{{page.sort_number}}</td>
+                    <!--                    工件型号-->
+                    <td class="text-center text-ellipsis" title="{{page.part_model}}" >{{page.part_model}}</td>
+                    <!--                    工件SN-->
+                    <td class="text-center text-ellipsis" title="{{page.part_no}}" >{{page.part_no}}</td>
+                    <!--                    长度-->
+                    <td class="text-center text-ellipsis" title="{{page.part_lenth}}" >{{page.part_lenth}}</td>
+                    <!--                    宽度-->
+                    <td class="text-center text-ellipsis" title="{{page.part_width}}" >{{page.part_width}}</td>
+                    <!--                    工件重量-->
+                    <td class="text-center text-ellipsis" title="{{page.part_weight}}" >{{page.part_weight}}</td>
+                    <!--                    图形码内容-->
+                    <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" title="{{page.graph_code_content}}" >{{page.graph_code_content}}</td>
+                    <!--                    二维码内容-->
+                    <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" title="{{page.plain_code_content}}" >{{page.plain_code_content}}</td>
+                    <!--                    尺寸类型-->
+                    <td class="text-center text-ellipsis" title="{{page.size_type_name}}" >{{page.size_type_name}}</td>
+                    <!--                    工艺路线-->
+                    <td class="text-center text-ellipsis" title="{{page.process_route}}" >{{page.process_route}}</td>
+                    <!--                    已下发打码内容-->
+                    <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" title="{{page.sent_content==0?'否':'是'}}" >{{page.sent_content==0?'否':'是'}}</td>
+                    <!--                    工件打码区域坐标-->
+                    <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" >{{page.code_x_part}},{{page.code_y_part}}</td>
+                    <!--                    打码位置配置状态-->
+                    <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean ||getPermissionsBoolean=='true'" title="{{page.coding_status}}">
+                        {{getStatusText(page.coding_status)}}
+                    </td>
+                    <!--                    其他属性-->
+                    <td class="text-center text-ellipsis" title="{{page.others}}">{{page.others}}</td>
+                    <td class="text-center text-ellipsis" >
+                        <button class='btn btn-danger btn-sm controllbtn' ng-click="remove(page.sort_number,page.part_model,page.size_type_name)"><i class='icon icon-trash'></i>删除</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+<style>
+    .trClass {
+        background-color: red;
+    }
+     .datatable-head{
+         margin-top: -35px;
+     }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

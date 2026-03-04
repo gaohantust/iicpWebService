@@ -1,0 +1,193 @@
+<div class="panel">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span>{{title}}
+        <button type="button" class="close" ng-click="cancel()">
+            <span aria-hidden="true">×</span>
+            <span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body" style="padding-left: 10px; padding-right: 10px;">
+        <div class="form-horizontal" d-form>
+            <!-- 第一行：编号和名称 -->
+            <div class="form-group" style="margin-left: 0; margin-right: 0;">
+                <label class="col-sm-2 control-label">
+                    <span style="color:red">*</span>工作分类编号
+                </label>
+                <div class="col-sm-4">
+                    <input class="form-control"
+                           d-maxlength="40" d-require ng-model="partCategory.id"
+                           ng-disabled="isViewMode || isEditMode"/>
+                </div>
+                <label class="col-sm-2 control-label">
+                    <span style="color:red">*</span>工作分类名称
+                </label>
+                <div class="col-sm-4">
+                    <input class="form-control"
+                           d-maxlength="30" d-require ng-model="partCategory.part_category_name"
+                           ng-disabled="isViewMode"/>
+                </div>
+            </div>
+
+            <!-- 工作姿态基准 -->
+            <div class="form-group" style="margin-left: 0; margin-right: 0;">
+                <label class="col-sm-2 control-label">
+                    <span style="color:red">*</span>工作姿态基准
+                </label>
+                <div class="col-sm-10">
+                    <!-- 第一行：前7个选项 -->
+                    <div class="row" style="margin-bottom: 8px;">
+                        <div class="col-xs-12">
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option1"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(1)"
+                                       ng-change="updatePostureSelection()">
+                                正反面相同
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option2"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(2)"
+                                       ng-change="updatePostureSelection()">
+                                俯视投影
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option3"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(3)"
+                                       ng-change="updatePostureSelection()">
+                                仰视投影
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option4"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(4)"
+                                       ng-change="updatePostureSelection()">
+                                左视投影
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option5"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(5)"
+                                       ng-change="updatePostureSelection()">
+                                右视投影
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option6"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(6)"
+                                       ng-change="updatePostureSelection()">
+                                前视投影
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option7"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(7)"
+                                       ng-change="updatePostureSelection()">
+                                后视投影
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 第二行：后6个选项 -->
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option8"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(8)"
+                                       ng-change="updatePostureSelection()">
+                                弯头朝前
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option9"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(9)"
+                                       ng-change="updatePostureSelection()">
+                                弯头朝后
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option10"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(10)"
+                                       ng-change="updatePostureSelection()">
+                                坡口面朝上
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option11"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(11)"
+                                       ng-change="updatePostureSelection()">
+                                坡口面朝下
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option12"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(12)"
+                                       ng-change="updatePostureSelection()">
+                                单圆孔在左
+                            </label>
+                            <label class="checkbox-inline">
+                                <input type="checkbox"
+                                       ng-model="postureSelections.option13"
+                                       ng-disabled="isViewMode || isPostureOptionDisabled(13)"
+                                       ng-change="updatePostureSelection()">
+                                单圆孔在右
+                            </label>
+                        </div>
+                    </div>
+
+                    <input type="hidden" ng-model="posture_value" name="posture_value"/>
+                </div>
+            </div>
+
+            <!-- 镜像工作类型 -->
+            <div class="form-group" style="margin-left: 0; margin-right: 0;">
+                <label class="col-sm-2 control-label">
+                    <span style="color:red">*</span>镜像工件类型
+                </label>
+                <div class="col-sm-4">
+                    <select class="form-control" ng-model="partCategory.mirror_type"
+                            d-dic="mirror_type" ng-disabled="isViewMode"></select>
+                </div>
+            </div>
+
+            <!-- 抓取点位置 -->
+            <div class="form-group" style="margin-left: 0; margin-right: 0;">
+                <label class="col-sm-2 control-label">
+                    抓取点X位置
+                </label>
+                <div class="col-sm-4">
+                    <select class="form-control" ng-model="partCategory.grab_x_position"
+                            d-dic="grab_position" d-all="-1" ng-disabled="isViewMode"></select>
+                </div>
+                <label class="col-sm-2 control-label">
+                    抓取点Y位置
+                </label>
+                <div class="col-sm-4">
+                    <select class="form-control" ng-model="partCategory.grab_y_position"
+                            d-dic="grab_position" d-all="-1" ng-disabled="isViewMode"></select>
+                </div>
+            </div>
+
+            <!-- 状态 -->
+            <div class="form-group" style="margin-left: 0; margin-right: 0;">
+                <label class="col-sm-2 control-label">
+                    状态
+                </label>
+                <div class="col-sm-4">
+                    <select class="form-control" ng-model="partCategory.status"
+                            d-all="-1" d-dic="standard_status" ng-disabled="isViewMode"></select>
+                </div>
+            </div>
+
+            <!-- 按钮 -->
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" id="saveBut" ng-if="!isViewMode">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

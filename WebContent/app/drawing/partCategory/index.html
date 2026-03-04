@@ -1,0 +1,97 @@
+<div class="container-fluid padding" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-user" aria-hidden="true"></span>工件分类管理
+        </div>
+        <div class="panel-body">
+            <form>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">工件分类编号</span>
+                            <input type="text" ng-model="id" d-search-element="id-S-LIKE"
+                                   class="form-control"/>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">工件分类名称</span>
+                            <input type="text" ng-model="part_category_name"
+                                   d-search-element="part_category_name-S-LIKE"
+                                   class="form-control"/>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">镜像工件类型</span>
+                            <select ng-model="mirror_type" d-search-element="mirror_type-S-EQ"
+                                    d-dic="mirror_type" d-all="1" class="form-control">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                        <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                        <button type="submit" d-search-reset="add()" class="btn btn-primary">新增</button>
+                        <button type="submit" d-search-reset="batchDelete()" class="btn btn-danger">批量删除</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工件管理列表
+        </div>
+        <table class="table table-bordered datatable">
+            <thead>
+            <tr>
+                <th class="text-center" style="width:50px;"><input type="checkbox" ng-click="selAll()"
+                                                                   ng-checked="isSelAll()"></th>
+                <th class="text-center" style="width:120px;">工件分类编号</th>
+                <th class="text-center" style="width:180px;">工件分类名称</th>
+                <th class="text-center" style="width:219px;">工件姿态基准</th>
+                <th class="text-center" style="width:130px;">镜像工件类型</th>
+                <th class="text-center" style="width:130px;">抓取点X位置</th>
+                <th class="text-center" style="width:130px;">抓取点Y位置</th>
+                <th class="text-center" style="width:160px;">状态</th>
+                <th class="text-center">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="page in pages.rows" style="position:relative">
+                <td class="text-center"><input type="checkbox" ng-checked="isSel(page)" ng-click="addSel(page)">
+                </td>
+                <td class="text-center text-ellipsis" title="{{page.id}}">{{page.id}}</td>
+                <td class="text-center text-ellipsis" title="{{page.part_category_name}}">{{page.part_category_name}}</td>
+                <td class="text-center" title="{{formatPostureBaseline(page.pose_baseline)}}">{{formatPostureBaseline(page.pose_baseline)}}</td>
+                <td class="text-center" title="{{page.mirror_type_name}}">{{page.mirror_type_name}}</td>
+                <td class="text-center" title="{{page.grab_x_position_name}}">{{page.grab_x_position_name}}</td>
+                <td class="text-center" title="{{page.grab_y_position_name}}">{{page.grab_y_position_name}}</td>
+                <td class="text-center" title="{{page.status_str}}">{{page.status_str}}</td>
+                <td class="text-center">
+                    <button type="button" ng-click="view(page)" class="btn btn-sm btn-info">
+                        <i class="icon-zoom-in"></i>查看
+                    </button>
+                    <button type="button" ng-click="edit(page)" class="btn btn-sm btn-info">
+                        <i class="icon-edit"></i>修改
+                    </button>
+                    <button type="button" ng-click="delete(page)" class="btn btn-sm btn-danger">
+                        <i class="icon-zoom-in"></i>删除
+                    </button>
+                </td>
+
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="13">
+                    <div d-search-page="pages" class="btn-group"></div>
+                </td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+

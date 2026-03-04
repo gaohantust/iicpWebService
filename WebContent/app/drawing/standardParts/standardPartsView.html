@@ -1,0 +1,42 @@
+<style>
+    .image_div_class2{
+        background-color: black;
+        width: 100%;
+        height: 500px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #imageId2{
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+</style>
+<div class="panel">
+    <div class="panel-heading">
+        <span >图片预览</span>
+        <button type="button" class="close" ng-click="cancel() " >
+            <span style=" font-weight:500;" aria-hidden="true" >×</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div  style="height: 25px;">
+            <div style="position: absolute;color:#3399CC;margin-left: 58%;margin-top: -1.1%;font-size: 25px;">●</div>
+            <div style="position: absolute;color:#3399CC;margin-left: 60%;">重心</div>
+            <div style="position: absolute;color:#FF0000;margin-left: 68%;margin-top: -1.1%;font-size: 25px;">●</div>
+            <div style="position: absolute;color:#FF0000;margin-left: 70%;">抓取点</div>
+            <div style="position: absolute;color:#3CB371;margin-left: 78%;margin-top: -1.1%;font-size: 25px;">●</div>
+            <div style="position: absolute;color:#3CB371;margin-left: 80%;">特征点</div>
+            <div style="position: absolute;color:#BF00FF;margin-left: 88%;margin-top: -1.1%;font-size: 25px;">●</div>
+            <div style="position: absolute;color:#BF00FF;margin-left: 90%;">打码位置</div>
+        </div>
+        <div id="image_div_id2" class="drag  image_div_class2">
+            <div id="imageId2" class="drag-box" >
+                <div class="demo-image__preview"  id="part_view_table">
+                    <el-image id ="cur_pic"  :src="url" :preview-src-list="srcList"></el-image>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

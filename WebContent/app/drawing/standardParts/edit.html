@@ -1,0 +1,120 @@
+<style>
+    fieldset {
+        padding: .35em .625em .75em;
+        margin: 0 2px;
+        border: 1px solid silver;
+        margin-top: 15px;
+    }
+    legend {
+        display: block;
+        width: auto;
+        padding: 0;
+        margin-bottom: 0px;
+        font-size: 18px;
+        line-height: inherit;
+        color: #333;
+        border: 0;
+        /* border-bottom: 1px solid #e5e5e5; */
+    }
+    label {
+        display: inline-block;
+        margin-bottom: 5px;
+        font-weight: inherit;
+    }
+    .opt_panal input{
+        text-align: right;
+        width: 20%;
+    }
+    .image_div_class{
+        background-color: black;
+        width: 100%;
+        height: 300px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #imageId{
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+
+</style>
+<div class="panel ">
+    <div class="panel-heading">
+        <span  aria-hidden="true"></span> 修改标准工件
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <fieldset>
+                <legend><label>工件图</label></legend>
+                <!-- 图像 -->
+                <div id="image_div_id" class="drag  image_div_class">
+                    <div  class="drag-box" >
+                        <img  id="imageId" ng-src="{{standardPart.image_path}}" class="drag-img" >
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend><label>工件信息</label></legend>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <div class="form-horizontal">
+                            <!--标准工件-->
+                            <div class="col-md-6">
+                                <label class="col-sm-2"><span style="color:red"> * </span>工件型号</label>
+                                <div class="col-md-5">
+                                    <input disabled="disabled" class="form-control" d-require ng-model="standardPart.part_model"/>
+                                </div>
+                            </div>
+                            <!--工件尺寸类型-->
+                            <div class="col-md-6">
+                                <label class="col-sm-3"><span style="color:red"></span>工件尺寸类型</label>
+                                <div class="col-md-5">
+                                    <select class="form-control" ng-model="standardPart.size_type_no">
+                                        <option value="">请选择</option>
+                                        <option ng-repeat="spartSizeType in partSizeTypeArray" value="{{spartSizeType.sizeTypeNo}}" >{{spartSizeType.sizeTypeName}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="form-horizontal">
+
+                            <!--工件厚度-->
+                            <div class="col-md-6">
+                                <label class="col-sm-2"><span style="color:red"> * </span>工件厚度 </label>
+                                <div class="col-md-5">
+                                    <div class="input-group">
+                                        <input type="text" d-require ng-model="standardPart.part_thickness" oninput="if(value<=0)value='';if(value>=30000)value=30000;" d-pattern-double ng-blur="saveDoubleDecimal('length')"
+                                               class="form-control"><span class="input-group-addon"> mm</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--工件重量-->
+                            <div class="col-md-6">
+                                <label class="col-sm-3">工件重量 </label>
+                                <div class="col-md-5">
+                                    <div class="input-group">
+                                        <input type="text" d-require ng-model="standardPart.part_weight" oninput="if(value<=0)value='';if(value>=30000)value=30000;" d-pattern-double ng-blur="saveDoubleDecimal('length')"
+                                               class="form-control"><span class="input-group-addon"> kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" id="saveBut">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

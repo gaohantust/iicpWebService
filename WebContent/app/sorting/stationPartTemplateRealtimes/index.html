@@ -1,0 +1,74 @@
+<style>
+#a1 td{display:table-cell; vertical-align:middle}
+</style>
+<script type="text/javascript" src="js/freezeTable.js"></script>
+<div class="container-fluid padding" d-search>
+	<div class="panel">
+		<div class="panel-heading" style="text-align: initial;">
+			<span class="icon icon-th-list" aria-hidden="true"></span> 模板管理
+		</div>
+		<div class="panel-body" id="search_area">
+			<div class="row">
+				<div class="form-group col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工件型号</span>
+						<input type="text" ng-model="part_model" d-search-element="part_model-S-LIKE" class="form-control" />
+					</div>
+				</div>
+				<div class="form-group col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">发送状态</span>
+						<select	ng-model="send_status" d-search-element="send_status-S-EQ"
+							d-dic="send_status" d-all="1"  class="form-control">
+						</select>
+					</div>
+				</div>
+				<div class="form-group col-md-3"> <!-- style="float: right;margin-right: 10%;" -->
+					<button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<button type="submit" d-search-reset="synchronize()" class="btn btn-success ">一键同步</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="panel">
+		<div style="overflow: auto;min-height:140px;" id="table_div">
+			<table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+				<thead>
+					<tr>
+						<th class="text-center" style="width:5%;">序号</th>
+						<th class="text-center" style="width:25%;">缩略图</th>
+						<th class="text-center" style="width:15%;">工件型号</th>
+						<th class="text-center" style="width:15%;">一级工位号</th>
+						<th class="text-center" style="width:25%;">发送路径</th>
+						<th class="text-center" style="width:10%;">发送状态</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="page in pages.rows">
+						<td class="text-center">{{(pages.currentPage-1)*(pages.pageSize)+($index+1)}}</td>
+						<td class="text-center">
+							<div class="demo-image__preview" id="template_part_table{{$index}}">
+								<el-image style="width: 100px; " :src="url" class="img-thumbnail"
+										  :preview-src-list="srcList"></el-image>
+							</div>
+						</td>
+						<td class="text-center">{{page.part_model}}</td>
+						<td class="text-center">{{page.station_id}}</td>
+						<td class="text-center">{{page.send_url}}</td>
+						<td class="text-center">{{page.send_status==0?'失败':'成功'}}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div d-search-page="pages" class="btn-group" ></div>
+	</div>
+</div>
+<script>
+	window.onresize = function() {
+		var height = $(window).height();
+		$("#table_div").css('max-height', height - 190 - $('#search_area').outerHeight());
+	}
+	window.onresize();
+</script>

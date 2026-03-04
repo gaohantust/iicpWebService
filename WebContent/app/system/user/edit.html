@@ -1,0 +1,46 @@
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-user" aria-hidden="true"></span> <!-- 用户编辑 -->{{title}}
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body">
+		<div class="form-horizontal" d-form>
+			<div class="form-group">
+				<label class="col-sm-3"><span style="color:red"> * </span>用户姓名</label>
+				<div class="col-md-8">
+					<input type="text" d-require ng-model="user.name" class="form-control" placeholder="请输入1-60个字符" d-minlength="1" d-maxlength="60">
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-3"><span style="color:red"> * </span>用户账号</label>
+				<div class="col-md-8">
+					<input type="text" ng-readonly="user.id!=null" d-require placeholder="请输入1-30个字符" d-minlength="1" d-maxlength="30" ng-model="user.code" class="form-control" d-pattern="^\w+$">
+				</div>
+			</div>
+			<div class="form-group" ng-hide="user.id!=null">
+				<label class="col-sm-3"><span style="color:red"> * </span>密码</label>
+				<div class="col-md-8">
+					<p class="form-control-static" >默认密码为<span class="label label-danger">123456</span>，请登陆后修改密码</p>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-3"><span style="color:red"> * </span>是否支持免登录</label>
+				<div class="col-md-8">
+					<select d-dic="yes_or_no" d-require class="form-control" ng-model="user.isNotVerify"></select>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-3">Email</label>
+				<div class="col-md-8">
+					<input type="text" d-pattern="^[A-Za-z\d]+([-_.][A-Za-z\d]+)*@([A-Za-z\d]+[-.])+[A-Za-z\d]{2,4}$" ng-model="user.email" placeholder="请输入不超过50个字符的邮箱地址" d-maxlength="50" class="form-control">
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 text-center">
+					<button class="btn btn-primary" d-submit="save()">保存</button>
+					<button class="btn" ng-click="cancel()">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

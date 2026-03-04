@@ -1,0 +1,107 @@
+<style>
+    #a1 td {
+        display: table-cell;
+        vertical-align: middle
+    }
+</style>
+<script type="text/javascript" src="js/freezeTable.js"></script>
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span>已更换托盘查询
+        </div>
+        <div class="panel-body" id="palletType">
+            <div class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工位</span>
+                        <select class="form-control"  ng-model="station_no" d-search-element="station_no-s-LIKE">
+                            <option value="" selected="selected">全部</option>
+                            <option ng-repeat="s2 in stationTree" value="{{s2.stationNo}}"  >{{s2.level==1?s2.stationName:s2.level==2?('&nbsp;&nbsp;'+s2.stationName):s2.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s2.stationName):s2.stationName}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-addon">托盘编号</span>
+                        <input ng-model="pallet_no" d-search-element="pallet_no-s-LIKE" class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-addon">中控托盘编号</span>
+                        <input ng-model="ccs_pallet_no" d-search-element="ccs_pallet_no-s-LIKE" class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-addon">托盘位置编号</span>
+                        <input ng-model="pallet_position_id" d-search-element="pallet_position_id-s-LIKE" class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">托盘更换时间</span>
+                        <input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+                        <span class="input-group-addon">至</span>
+
+                        <input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <!--  <div class="panel-heading" style="text-align: initial;">
+              <span class="icon icon-th-list" aria-hidden="true"></span> 已更换托盘查询
+          </div>-->
+        <div style="overflow: auto;min-height:140px;" id="table_div">
+            <table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                <thead>
+                <tr>
+                    <th class="text-center">一级工位名称</th>
+                    <th class="text-center">三级工位编号</th>
+                    <th class="text-center">托盘编号</th>
+                    <th class="text-center">中控托盘编号</th>
+                    <th class="text-center">托盘位置编号</th>
+                    <th class="text-center">托盘类型名称</th>
+                    <th class="text-center">托盘更换时间</th>
+                    <th class="text-center">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="page in pages.rows">
+                    <td class="text-center" title="{{page.stationNoL1}}" style="text-overflow:ellipsis">{{page.stationNoL1}}</td>
+                    <td class="text-center" title="{{page.station_no}}" style="text-overflow:ellipsis">{{page.station_no}}</td>
+                    <td class="text-center" title="{{page.pallet_no}}" style="text-overflow:ellipsis">{{page.pallet_no}}</td>
+                    <td class="text-center" title="{{page.ccs_pallet_no}}" style="text-overflow:ellipsis">{{page.ccs_pallet_no}}</td>
+                    <td class="text-center" title="{{page.pallet_position_id}}">{{page.pallet_position_id}}</td>
+                    <td class="text-center" title="{{page.size_type_name}}">{{page.size_type_name}}</td>
+                    <td class="text-center" title="{{page.end_time}}">{{page.end_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    <td class="text-center">
+                        <button type="button" ng-click="look(page.pallet_no)" class="btn btn-sm btn-primary">
+                            预览
+                        </button>
+                        <button type="button" ng-click="updatePress(page.pallet_no)" class="btn btn-sm btn-primary">
+                            重新打印
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div d-search-page="pages" class="btn-group"></div>
+    </div>
+</div>

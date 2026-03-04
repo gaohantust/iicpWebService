@@ -1,0 +1,143 @@
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-cogs" aria-hidden="true"></span> 工位管理
+        </div>
+        <div class="panel-body">
+            <form class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工位名称</span>
+                        <select class="form-control"  ng-model="stationNo1" >
+                            <option value="" selected="selected">全部</option>
+                            <option ng-repeat="s2 in stations1" value="{{s2.stationNo}}"  >{{s2.stationName}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">状态</span>
+                        <select   d-dic="standard_status"  ng-model="standard_status"  class="form-control"  d-search-element="status-s-eq" d-all="1"></select>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" d-auth="station_add" ng-click="edit('1','',0)" class="btn btn-primary">新增</button>
+                    <button type="submit" ng-click="configPalletPosition('all','false')" class="btn ">托盘位置管理</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel" >
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 工位列表
+        </div>
+        <div class="panel-body" style="overflow-y: auto;" id="station_datatable">
+            <table class="table table-bordered datatable">
+                <thead>
+                <tr>
+                    <th class="text-center" data-width="16%">工位名称</th>
+                    <th class="text-center" data-width="8%">工位编号</th>
+                    <th class="text-center flex-col" data-width="180">工位类型</th>
+                    <th class="text-center flex-col" data-width="80">工位级别</th>
+                    <th class="text-center flex-col" data-width="80">工位简称</th>
+                    <th class="text-center flex-col" data-width="80">顺序号</th>
+                    <th class="text-center flex-col" data-width="100">状态</th>
+                    <th class="text-center flex-col" data-width="140">工位坐标原点位置</th>
+                    <!--<th class="text-center flex-col" data-width="120">打码基准点位置</th>-->
+                    <th class="text-center flex-col" data-width="200">端拾器中心点可达左侧x坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器中心点可达右侧x坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器中心点可达上方y坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器中心点可达下方y坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器边缘可达左侧x坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器边缘可达右侧x坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器边缘可达上方y坐标</th>
+                    <th class="text-center flex-col" data-width="200">端拾器边缘可达下方y坐标</th>
+                    <th class="text-center flex-col" data-width="100">丝杠误差值</th>
+                    <th class="text-center flex-col" data-width="260">视觉报文共享文件夹根目录</th>
+                    <th class="text-center flex-col" data-width="400">视觉模板共享文件夹根目录</th>
+                    <th class="text-center flex-col" ng-show="s.stationL1=='1601' && s.stationLevel == 1" data-width="300">{{s.stationL1=='1601'?'打码系统接口网址':'打码内容共享文件夹根目录'}}</th>
+                    <th class="text-center flex-col" data-width="80">完工工位</th>
+                    <th class="text-center flex-col" data-width="100">分拣策略</th>
+                    <th class="text-center flex-col" data-width="100">支持按需分拣</th>
+                    <th class="text-center flex-col" data-width="100">码盘工位编号</th>
+                    <th class="text-center flex-col" data-width="200">码盘工位虚拟托盘停靠方式</th>
+                    <th class="text-center flex-col" data-width="100">最长停靠时间</th>
+                    <th class="text-center flex-col" data-width="200">放置工件点与分拣工位出口距离</th>
+                    <th class="text-center flex-col" data-width="200">抓取工件点与分拣工位出口距离</th>
+                    <th class="text-center flex-col" data-width="200">托盘数量</th>
+                    <th class="text-center" >操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="s in stations" data-id="{{s.id}}">
+                    <td class="text-left"  title="{{s.stationName}}"><div style="margin-left: {{(s.stationLevel-1)*16+'px'}}">{{s.stationName|textLengthSet:true:'13'}}</div></td>
+                    <td class="text-center text-ellipsis" title="{{s.stationNo}}">{{s.stationNo}}</td>
+                    <td class="text-center text-ellipsis" title="{{station_type_dic[s.stationType]}}">{{station_type_dic[s.stationType]}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.stationLevel}}">{{s.stationLevel}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.stationShortName}}">{{s.stationShortName}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.sortNumber}}">{{s.sortNumber}}</td>
+                    <td class="text-center text-ellipsis" title="{{status_dic[s.status]}}">{{status_dic[s.status]}}</td>
+                    <td class="text-center text-ellipsis" title="{{origin_position_dic[s.originPosition]}}">{{origin_position_dic[s.originPosition]}}</td>
+                    <!--<td class="text-center text-ellipsis" title="{{origin_position_dic[s.codingPosition]}}">{{origin_position_dic[s.codingPosition]}}</td>-->
+                    <td class="text-center text-ellipsis" title="{{s.centerReachLeft}}">{{s.centerReachLeft}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.centerReachRight}}">{{s.centerReachRight}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.centerReachTop}}">{{s.centerReachTop}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.centerReachBottom}}">{{s.centerReachBottom}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.edgeReachLeft}}">{{s.edgeReachLeft}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.edgeReachRight}}">{{s.edgeReachRight}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.edgeReachTop}}">{{s.edgeReachTop}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.edgeReachBottom}}">{{s.edgeReachBottom}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.screwTolerance}}">{{s.screwTolerance}}</td>
+                    <td class="text-left text-ellipsis" title="{{s.visionShareFolder}}">{{s.visionShareFolder}}</td>
+                    <td class="text-left text-ellipsis" title="{{s.visionTemplatesShareFolders}}">{{s.visionTemplatesShareFolders}}</td>
+                    <td class="text-left text-ellipsis" ng-show="s.stationL1=='1601' && s.stationLevel == 1" title="{{s.codeContentShareFolder}}">{{s.codeContentShareFolder}}</td>
+                    <td class="text-center text-ellipsis" title="{{yes_or_no_dic[s.isLastStation]}}">{{yes_or_no_dic[s.isLastStation]}}</td>
+                    <td class="text-center text-ellipsis" title="{{sorting_strategy_dic[s.sortingStrategy]}}">{{sorting_strategy_dic[s.sortingStrategy]}}</td>
+                    <td class="text-center text-ellipsis" title="{{yes_or_no_dic[s.supportOnDemand]}}">{{yes_or_no_dic[s.supportOnDemand]}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.stackStationNo}}">{{s.stackStationNo}}</td>
+                    <td class="text-center text-ellipsis" title="{{virtual_pallet_stop_mode_dic[s.virtualPalletStopMode]}}">{{virtual_pallet_stop_mode_dic[s.virtualPalletStopMode]}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.maximumStopDuration}}">{{s.maximumStopDuration}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.putPartDistance}}">{{s.putPartDistance}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.grabPartDistance}}">{{s.grabPartDistance}}</td>
+                    <td class="text-center text-ellipsis" title="{{s.palletCount}}">{{s.palletCount}}</td>
+                    <td class="text-center">
+                        <button  class='btn btn-primary btn-sm controllbtn' ng-click="edit('4','{{s.id}}','{{s.stationLevel*1-1}}','{{s.stationTypeL1}}')"><i class='icon icon-zoom-in'></i>查看</button>
+                        <button  d-auth="station_update" class='btn btn-primary btn-sm controllbtn' ng-click="edit('2','{{s.id}}','{{s.stationLevel*1-1}}','{{s.stationTypeL1}}')"><i class='icon icon-edit'></i>修改</button>
+                        <button d-auth="station_delete" class='btn btn-danger btn-sm controllbtn' ng-click="remove('{{s.id}}')"><i class='icon icon-trash'></i>删除</button>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm dropdown-toggle" data-toggle="dropdown">更多<span class="caret"></span></button>
+                            <ul class="dropdown-menu pull-right controllbtn" role="menu">
+                                <li d-auth="station_add" ng-show="{{(s.stationLevel == 1 || s.stationLevel == 2) && !(s.stationLevel==2 && s.stationType == '2201')}}"><a ng-click="edit('3','{{s.id}}','{{s.stationLevel}}','{{s.stationTypeL1}}')">新增</a></li>
+                                <li d-auth="station_enable_disable" ng-show="{{!s.isDoubleTruss}}"><a ng-click="changeStatus('{{s.stationNo}}','{{s.status}}','{{s.parentStation.status}}')">{{s.status==1?"禁用":"启用"}}</a></li>
+                                <li class="divider"></li>
+                                <li d-auth="station_configSucker" ng-show="{{s.stationLevel == 1 && s.isSuckerConfigurable==true}} "><a ng-click="configPartSizeSucker('{{s.stationNo}}','{{s.stationName}}')">配置端拾器</a></li>
+                                <li ng-show="{{(s.stationLevel == 3 && s.hasPallets) || (s.isMatchingCombiningType && s.stationLevel == 3) }}"><a ng-click="configPalletPosition('{{s.id}}','{{s.isMatchingCombiningType}}')">配置托盘位置</a></li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    var h = document.documentElement.clientHeight;
+    $('#station_datatable').css({'height': (h - 215) + 'px'});
+</script>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

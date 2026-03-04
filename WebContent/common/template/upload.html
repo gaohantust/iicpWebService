@@ -1,0 +1,34 @@
+<div id="fileUploader" class="uploader">
+	<div class="file-list" data-drag-placeholder="请拖拽文件到此处">
+		<div class="file template">
+			<div class="file-progress-bar"></div>
+			<div class="file-wrapper">
+				<div class="file-icon">
+					<i class="icon icon-file-o"></i>
+				</div>
+				<div class="content">
+					<div class="file-name"></div>
+					<div class="file-size small text-muted">0KB</div>
+				</div>
+				<div class="actions">
+					<div class="file-status" data-toggle="tooltip">
+						<i class="icon"></i> <span class="text"></span>
+					</div>
+					<a data-toggle="tooltip" class="btn btn-link btn-download-file"
+						target="_blank"><i class="icon icon-download-alt"></i></a>
+					<button id="uploader-actions-remove" type="button" data-toggle="tooltip" title="删除" 
+						class="btn btn-link btn-delete-file">
+						<i class="icon icon-trash text-danger"></i>
+					</button>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="uploader-actions" id="uploader-actions">
+		<div class="uploader-status pull-right text-muted"></div>
+		<button type="button" class="btn btn-link uploader-btn-browse">
+			<i class="icon icon-plus"></i> 选择文件{{_uplaod_edit}}
+		</button>
+	</div>
+</div>

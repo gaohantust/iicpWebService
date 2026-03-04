@@ -1,0 +1,132 @@
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-user" aria-hidden="true"></span>生产任务管理
+        </div>
+        <div class="panel-body">
+            <form>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">任务编号</span>
+                            <input d-search-element="t.task_no-S-LIKE" ng-model="task_no" type="text"
+                                   class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">子任务编号</span>
+                            <input d-search-element="t.sub_task_no-S-LIKE" ng-model="sub_task_no" type="text"
+                                   class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">任务状态</span>
+                            <select ng-model="task_status" d-search-element="t.task_status-S-EQ"
+                                    d-dic="task_status" d-all="1" class="form-control">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">停靠位</span>
+                            <input ng-model="station_no" d-search-element="t.station_no-S-LIKE" type="text"
+                                   class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" style="text-align: center;margin-top: 5px;">
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-addon">套料图型号</span>
+                            <input ng-model="casing_model" d-search-element="t.casing_model-S-LIKE" type="text"
+                                   class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                        <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                        <button type="submit" ng-click="delBatch()" class="btn btn-danger">批量删除</button>
+                        <button type="submit" ng-click="creatTask(page)" d-auth="create_task_manually"  class="btn btn-primary">手动创建任务</button>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 生产任务详情查询列表
+        </div>
+        <table class="table table-bordered datatable freezeTable table-fixed">
+            <thead>
+            <tr>
+                <th class="text-center" style="width:50px;">
+                    <input type="checkbox" ng-model="selectAll" ng-change="toggleSelectAll()">
+                </th>
+                <th class="text-center" style="width:150px;">任务组编号</th>
+                <th class="text-center" style="width:150px;">任务编号</th>
+                <!--                <th class="text-center" style="width:150px;">子任务编号</th>-->
+                <th class="text-center" style="width:150px;">套料图型号</th>
+                <th class="text-center" style="width:140px;">创建时间</th>
+                <th class="text-center" style="width:110px;">停靠位</th>
+                <th class="text-center" style="width:120px;">解析状态</th>
+                <th class="text-center" style="width:80px;">任务状态</th>
+                <th class="text-center" style="width:120px;">其它属性</th>
+                <th class="text-center">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!--<tr ng-repeat="page in pages.rows" style="position: relative">-->
+            <tr ng-repeat="page in pages.rows" style="position: relative">
+                <!-- 复选框 -->
+                <td class="text-center">
+                    <input type="checkbox" ng-model="page.selected" ng-change="updateSelection()">
+                </td>
+                <!--                任务组编号-->
+                <td class="text-center text-ellipsis" title="{{page.task_group_no}}">{{page.task_group_no}}</td>
+                <!--                任务编号-->
+                <td class="text-center text-ellipsis" title="{{page.task_no}}">{{page.task_no}}</td>
+                <!--                任务编号-->
+                <!--                <td class="text-center text-ellipsis" title="{{page.sub_task_no}}">{{page.sub_task_no}}</td>-->
+                <!--                套料图型号-->
+                <td class="text-center text-ellipsis" title="{{page.casing_model}}">{{page.casing_model}}</td>
+                <!--                创建时间-->
+                <td class="text-center text-ellipsis" title="{{page.entity_createdate | date:'yyyy-MM-dd HH:mm:ss'}}">{{page.entity_createdate | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                <!--                停靠位-->
+                <td class="text-center text-ellipsis" title="{{page.station_no}}">{{page.station_no}}</td>
+                <!--                解析状态-->
+                <td class="text-center text-ellipsis" title="{{page.status_str}}">{{page.status_str}}</td>
+                <!--                任务状态-->
+                <td class="text-center text-ellipsis" title="{{page.task_status_str}}">{{page.task_status_str}}</td>
+                <!--                其他属性-->
+                <td class="text-center text-ellipsis" title="{{page.others}}">{{page.others}}</td>
+                <!--                操作-->
+                <td class="text-center" >
+                    <button type="button"
+                            ng-click="viewSub(page)"
+                            class="btn btn-sm btn-info">
+                        <i class="icon-zoom-in"></i>查看详情
+                    </button>
+                    <button ng-if="page.task_status != 1 || page.station_type == 1901 || page.station_type == 1902 " type="button"
+                            class="btn btn-sm btn-danger"
+                            ng-click="remove(page.task_no)">
+                        <i class="icon-zoom-in"></i>删除
+                    </button>
+
+                    <button type="button" class="btn btn-sm dropdown-toggle" data-toggle="dropdown" >更多
+                        <span class="caret"></span></button>
+                    <ul class="dropdown-menu pull-right" role="menu" style="position: absolute;top: 25px">
+                        <li><a ng-click="resetsStatus(page)" ng-show="!page.isCodingType" title="将任务设置为初始状态，清除所有生产数据">重置状态</a></li>
+                        <li ng-class="{true:'disabled'}[page.station_no=='GBYCL']"><a   ng-click="resetsTask(page)" title="将当前任务当作新任务重新下发">重置任务</a></li>
+                        <li><a ng-click="continueTask(page)" title="继续当前未完成的任务">继续任务</a></li>
+                    </ul>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div d-search-page="pages" class="btn-group"></div>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+<style>
+    .image_div_class2{
+        background-color: black;
+        width: 100%;
+        height: 320px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #imageId2{
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+</style>
+<div class="panel">
+    <div class="panel-heading">
+        <span >图片预览</span>
+        <button type="button" class="close" ng-click="cancel() " >
+            <span style=" font-weight:500;" aria-hidden="true" >×</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div id="image_div_id2" class="drag  image_div_class2">
+            <div id="imageId2" class="drag-box" >
+                <div class="demo-image__preview"  id="part_view_table">
+                    <el-image id ="cur_pic"  :src="url" :preview-src-list="srcList"></el-image>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,131 @@
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-laptop" aria-hidden="true"></span> 工件码盘结果查询
+		</div>
+		<div class="panel-body" >
+			<form class="row">
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工件型号</span>
+						<input d-search-element="part_model-S-LIKE" ng-model="part_model" type="text"
+							   class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工件SN</span>
+						<input d-search-element="part_no-S-LIKE" ng-model="part_no" type="text"
+							   class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工位</span>
+						<select class="form-control" ng-model="stations.station_no" >
+							<option value="" selected="selected">全部</option>
+							<option ng-repeat="s in stations" value="{{s.stationNo}}"  >{{s.level==1?s.stationName:s.level==2?('&nbsp;&nbsp;'+s.stationName):s.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s.stationName):s.stationName}}</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">码盘状态</span>
+						<select class="form-control"  ng-model="sorted_state" >
+							<option value="" selected="selected">全部</option>
+							<option ng-repeat="s in statusTree" value="{{s.code}}">{{s.level==1?s.name:s.level==2?('&nbsp;&nbsp;&nbsp;'+s.name):s.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+s.name):s.name}}</option>
+						</select>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div class="panel-body" >
+			<form class="row">
+				<div class="form-group col-md-6">
+					<div class="input-group">
+						<span class="input-group-addon">开始时间</span>
+						<input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+						<span class="input-group-addon">结束时间</span>
+						<input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+					</div>
+				</div>
+				<div class="col-md-1">
+				</div>
+				<div class="col-md-3">
+					<button type="submit" d-search-submit="query()"
+							class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<button type="submit" ng-click="export()"
+							class="btn btn-success">导出</button>
+					<button type="submit" ng-click="updateSortState()" class="btn btn-success">
+						批量更新码盘状态
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div class="panel-body" style="overflow: auto;min-height:140px;" id="partMatchingResult">
+		<table  freezeRowNum="1" class="table table-bordered datatable  freezeTable table-fixed">
+			<thead>
+			<tr>
+				<th class="text-center">工位名称</th>
+				<th class="text-center">一级工位</th>
+				<th class="text-center">二级工位</th>
+				<th class="text-center">三级工位</th>
+				<th class="text-center">工件型号</th>
+				<th class="text-center">工件SN</th>
+				<th class="text-center">尺寸类型</th>
+				<th class="text-center">码盘状态</th>
+				<th class="text-center">开始时间</th>
+				<th class="text-center">结束时间</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr ng-repeat="data in pages.rows" data-id="{{data.id}}">
+				<td class="text-center colWidthOmitted" title="{{data.station_name}}" style="text-overflow:ellipsis">{{data.station_name}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.station_no}}" style="text-overflow:ellipsis">{{data.station_no}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.station_no2}}" style="text-overflow:ellipsis">{{data.station_no2}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.station_no3}}" style="text-overflow:ellipsis">{{data.station_no3}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.part_model}}" style="text-overflow:ellipsis">{{data.part_model}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.part_no}}" style="text-overflow:ellipsis">{{data.part_no}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.size_type_name}}" style="text-overflow:ellipsis">{{data.size_type_name}}</td>
+				<td class="text-center colWidthOmitted" ng-style="getItemStyle(data.sorted_state)" title="{{data.sortRedStr}}" style="text-overflow:ellipsis"><span ng-click="statusDetails(data)">{{data.sortedStr}}</span></td>
+				<td class="text-center colWidthOmitted" title="{{data.start_time|date:'yyyy-MM-dd HH:mm:ss'}}" style="text-overflow:ellipsis">{{data.start_time|date:'yyyy-MM-dd HH:mm:ss'}}</td>
+				<td class="text-center colWidthOmitted" title="{{data.end_time|date:'yyyy-MM-dd HH:mm:ss'}}" style="text-overflow:ellipsis">{{data.end_time|date:'yyyy-MM-dd HH:mm:ss'}}</td>
+
+			</tr>
+			</tbody>
+			<tfoot>
+			<tr>
+				<td colspan="10">
+					<div d-search-page="pages" class="btn-group"></div>
+				</td>
+			</tr>
+			</tfoot>
+		</table>
+	</div>
+
+</div>
+<script>
+	window.onresize = function () {
+		var height = $(window).height();
+		$("#partMatchingResult").css('height', height - 230);
+	}
+	window.onresize();
+</script>
+<style>
+	.datatable-head{
+		margin-top: -35px;
+	}
+
+	.datatable-rows{
+		margin-top: 30px;
+	}
+</style>

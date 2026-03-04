@@ -1,0 +1,64 @@
+<div class="panel" d-search>
+  <div class="panel-heading">
+    <span  aria-hidden="true"></span> 人工确认码盘结果
+    <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+  </div>
+  <div class="panel-body" style="padding-left: 0px;max-height: 600px;overflow-y: auto;">
+    <table id="coding" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+      <thead>
+      <tr>
+        <th class="text-center" style="width: 40px"><input type="checkbox" ng-click="selAll()" ng-checked="isSelAll()"></th>
+        <th class="text-center" style="width: 100px">缩略图</th>
+        <th class="text-center" style="width: 80px">工件型号</th>
+        <th class="text-center" style="width: 80px">任务编号</th>
+        <th class="text-center" ng-show="isShowArrange" style="width: 80px">结构件型号</th>
+        <th class="text-center" ng-show="isShowArrange" style="width: 70px">层号</th>
+        <th class="text-center" style="width: 70px">工件序号</th>
+        <th class="text-center" style="width: 90px">三级工位名称</th>
+        <th class="text-center" style="width: 90px">工位尺寸类型</th>
+        <th class="text-center" style="width: 90px">目标托盘位置</th>
+        <th class="text-center" style="width: 150px">目标托盘编号</th>
+        <th class="text-center" style="width: 150px">目标托盘中控编号</th>
+        <th class="text-center" style="width: 90px">来料托盘位置</th>
+        <th class="text-center" style="width: 150px">来料托盘编号</th>
+        <th class="text-center" style="width: 150px">来料目标托盘中控编号</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr ng-repeat="page in pages.rows" style="position:relative">
+        <td class="text-center"><input type="checkbox" ng-checked="isSel(page)" ng-click="addSel(page)">
+        </td>
+        <td class="text-center">
+          <div class="demo-image__preview" id="confirm_result_table{{$index}}">
+            <el-image style="width: 100px; " :src="url" class="img-thumbnail"
+                      :preview-src-list="srcList"></el-image>
+          </div>
+        </td>
+        <td class="text-center text-ellipsis" title="{{page.part_model}}">{{page.part_model}}</td>
+        <td class="text-center text-ellipsis" title="{{page.task_no}}">{{page.task_no}}</td>
+        <td class="text-center text-ellipsis" ng-show="isShowArrange" title="{{page.structure_model}}">{{page.structure_model}}</td>
+        <td class="text-center text-ellipsis" ng-show="isShowArrange" title="{{page.layer_number}}">{{page.layer_number}}</td>
+        <td class="text-center text-ellipsis" title="{{page.sort_number}}">{{page.sort_number}}</td>
+        <td class="text-center text-ellipsis" title="{{page.station_no3}}">{{page.station_no3}}</td>
+        <td class="text-center text-ellipsis" title="{{page.size_type_name}}">{{page.size_type_name}}</td>
+        <td class="text-center text-ellipsis" title="{{page.target_pallet_position_no}}">{{page.target_pallet_position_no}}</td>
+        <td class="text-center text-ellipsis" title="{{page.target_pallet_no}}">{{page.target_pallet_no}}</td>
+        <td class="text-center text-ellipsis" title="{{page.target_ccs_pallet_no}}">{{page.target_ccs_pallet_no}}</td>
+        <td class="text-center text-ellipsis" title="{{page.source_pallet_position_no}}">{{page.source_pallet_position_no}}</td>
+        <td class="text-center text-ellipsis" title="{{page.source_pallet_no}}">{{page.source_pallet_no}}</td>
+        <td class="text-center text-ellipsis" title="{{page.source_ccs_pallet_no}}">{{page.source_ccs_pallet_no}}</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div class="form-group" style="text-align: right;">
+      <button type="button" class="btn btn-sm btn-primary" ng-click="palletConfirm(1)">
+        码盘成功
+      </button>
+      <button type="button" class="btn btn-sm btn-danger" ng-click="palletConfirm(2)">
+        码盘失败
+      </button>
+    </div>
+  </div>
+</div>
+

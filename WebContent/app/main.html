@@ -1,0 +1,170 @@
+<style>
+.header-left {
+    float: left;
+    width: 600px;
+}
+.spanFont{
+	font-weight: bold;
+	line-height: 1.5em;
+    /* font-family: "Times New Roman", Times, serif; */
+    /* font-family:Arial,Helvetica,sans-serif; */
+    font-family:"微软雅黑","黑体","宋体";
+    /* font-family:"Trebuchet MS", Arial, Helvetica, sans-serif; */
+	font-size: 20px;
+}
+.mainImg{
+	height: 32px;
+	margin-right:5px;
+	margin-top:-7px;
+}
+.dropdown-menu .divider1 {
+	height: 1px;
+	margin: 9px 0;
+	overflow: hidden;
+	background-color: #e5e5e5;
+}
+</style>
+<div id="main">
+	<header class="header bg-primary">
+		<div class="header-left">
+			<div class="logo"><img src="images/logo_tjpd.png" id="logo" class="mainImg"/><span class="spanFont" id="systemName"></span></div>
+		</div>
+		<div class="header-user">
+			<div class="item dropdown">
+				<span data-toggle="dropdown" ng-click="openMonitoringCenter()" style="color: #fffc00">
+					<i class="icon icon-desktop" style= "font-size: 13px"></i>
+					<span style="font-size: 14px">监控中心</span>
+				</span>
+			</div>
+			<div class="item dropdown" ng-if="isSysAdmin==1"> <!--// 是否具备管理员权限 1：具备 -1：不要具备-->
+				<span data-toggle="dropdown" ng-click="refreshCach()" style="color: rgb(124,230,71)">
+					<i class="icon icon-refresh" style= "font-size: 13px"></i>
+					<span style="font-size: 14px;">刷新缓存</span>
+				</span>
+			</div>
+<!--			<div class="item dropdown">-->
+<!--				<span data-toggle="dropdown" ui-sref="app.ksfjHelp"> <i  class="icon icon-star"></i><span>帮助</span>-->
+<!--				</span>-->
+<!--			</div>-->
+			<!--<div class="item dropdown">
+				<span data-toggle="dropdown" ui-sref="app.newMcsReceive"> <i  class="icon icon-bell-alt"></i><span>日志</span>
+				</span>
+			</div>-->
+			<div class="item dropdown">
+				<span data-toggle="dropdown" ui-sref="app.index"> <i class="icon icon-home"></i><span>主页</span>
+				</span>
+			</div>
+			<div class="item dropdown">
+				<span data-toggle="dropdown"> <i class="icon icon-user"></i><span>{{cur_user.name}}</span>
+					<span class="caret"></span>
+				</span>
+				<ul class="dropdown-menu pull-right">
+					<li><a href="#" ui-sref="app.sys_user_pwd">修改密码</a></li>
+					<li class="divider1"></li>
+					<li><a ng-click="logout()">注销</a></li>
+				</ul>
+			</div>
+		<!--	<div class="item dropdown">
+				<span data-toggle="dropdown"> <i class="icon icon-th-large"></i>
+					<span></span> <span class="caret"></span>
+				</span>
+				<ul class="dropdown-menu pull-right">
+					<li><a ng-click="changeTheme('default')">蓝色(默认)</a></li>
+					<li><a ng-click="changeTheme('polish')">海工</a></li>
+					<li><a ng-click="changeTheme('green')">绿色</a></li>
+					<li><a ng-click="changeTheme('purple')">紫色</a></li>
+					<li><a ng-click="changeTheme('brown')">棕色</a></li>
+					<li><a ng-click="changeTheme('yellow')">黄色</a></li>
+					<li><a ng-click="changeTheme('indigo')">靛蓝色</a></li>
+					<li><a ng-click="changeTheme('bluegrey')">蓝灰色</a></li>
+				</ul>
+			</div>-->
+			<div class="item dropdown" id="menuOffSet">
+				<i class="icon icon-bars"></i>
+			</div>
+		</div>
+	</header>
+	<aside class="sidebar " id="leftmenu">
+		<div class="sidebar-menu ">
+			<nav class="menu" data-ride="menu">
+				<ul id="left_menu" class="tree tree-menu" data-ride="tree" d-menu d-model="menus">
+			</nav>
+		</div>
+	</aside>
+	<div class="main-content" id="maincon">
+		<div class="wrapper" ui-view></div>
+	</div>
+	<div class="main-footer text-center ">
+<!--		<i class="icon icon-star"></i><i-->
+<!--			class="icon icon-star"></i>-->
+	</div>
+</div>
+<script>
+	var ms = 200;
+	var showSidebar = function() {
+		$('.sidebar .sidebar-menu').show(ms);
+		$('.main-content').css({
+			'margin-left' : '240px'
+		});
+		$('.sidebar').css({
+			'margin-left' : '0',
+			width : '235px'
+		});
+		$("#main").removeClass("sidebar-closed");
+	}
+	var hideSidebar = function() {
+		$('.sidebar .sidebar-menu').slideUp(ms, function() {
+			$('.main-content').css({
+				'margin-left' : '0px'
+			});
+			$('.sidebar').css({
+				'margin-left' : '-230px'
+			});
+			$("#main").addClass("sidebar-closed");
+		});
+	}
+</script>
+<script>
+	$(function() {
+		var imgUrl = "getImg.do";
+		var nameUrl = "params/getParams/system.do";
+		$.ajax({
+			type: "get",
+			url: imgUrl,
+			contentType: "application/json",
+			dataType : 'json',
+			success: function(data) {
+				if(data.img)
+					$("#logo").attr("src", "data:image/jpeg;base64,"+data.img);
+			}
+		})
+		$.ajax({
+			type: "get",
+			url: nameUrl,
+			contentType: "application/json",
+			dataType : 'json',
+			success: function(data) {
+				document.getElementById("systemName").innerText = data[0].paramValue;
+			}
+		})
+		$('#menuOffSet').click(function() {
+			if ($('.sidebar .sidebar-menu').is(":visible") === true) {
+				hideSidebar();
+			} else {
+				showSidebar();
+			}
+		});
+		window.onresize = function() {
+			changeDivHeight();
+		}
+		function changeDivHeight() {
+			var w = document.documentElement.clientWidth;//获取页面可见高度
+			if (w <= 760) {
+				hideSidebar();
+			} else {
+				showSidebar();
+			}
+		}
+		changeDivHeight();
+	});
+</script>

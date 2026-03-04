@@ -1,0 +1,177 @@
+<style>
+    fieldset {
+        padding: .35em .625em .75em;
+        margin: 0 2px;
+        border: 1px solid silver;
+        margin-top: 15px;
+    }
+    legend {
+        display: block;
+        width: auto;
+        padding: 0;
+        margin-bottom: 0px;
+        font-size: 18px;
+        line-height: inherit;
+        color: #333;
+        border: 0;
+        /* border-bottom: 1px solid #e5e5e5; */
+    }
+    label {
+        display: inline-block;
+        margin-bottom: 5px;
+        font-weight: inherit;
+    }
+
+    .greenButton{
+        background-color: green;
+    }
+    .dddButton{
+        background-color: #ddd;
+    }
+    #draggableBox2 {
+        background-color: black;
+        width: 100%;
+        height: 300px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #draggableBox2 .btn-draggable {
+        position: absolute;
+        transition: none;
+        cursor: move;
+        opacity:0.9;
+        border-color: white;
+        z-index: 20;
+        color: blue;
+        font-weight: bolder;
+    }
+
+    .myBut{
+        display: inline-block;
+        /*padding: 5px 12px;*/
+        /*margin-bottom: 0;*/
+        /*font-size: 13px;*/
+        line-height: 1.53846154;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+        user-select: none;
+        border: 1px solid transparent;
+        text-shadow: 0 1px 0 #fff;
+        border-radius: 1px;
+    }
+    #dragLog2 {
+        margin: 0;
+        border: none;
+        background: none;
+    }
+
+    #button-1{
+        margin-left: 40%;
+    }
+
+
+
+    #btn{
+        width: 60px;
+        height: 30px;
+        background-color: #01AAED;
+        color: white;
+        display:none;
+        position: fixed;
+        left: 0%;
+        top: 0%;
+        z-index: 9999;
+    }
+    .pre-scrollable{
+        position: relative;
+        margin-left: 18% !important;
+        margin-top: 10px  !important;
+        border: 1px solid #ddd !important;
+        height: 500px !important;
+        width: 750px;
+
+    }
+    .row-border{
+        width: 100%;
+        height: 1px;
+        border-top: 1px dashed red;
+        position: absolute;
+        top: calc(50% - 1px);
+        left: -1px;
+    }
+    .col-border{
+        width:1px;
+        height: 100%;
+        border-left:1px dashed red;
+        position: absolute;
+        left: calc(50% - 1px);
+        top: 0%;
+    }
+
+    .drag-img {
+        position: absolute;
+        cursor: move;
+    }
+    .help-button{
+        position: absolute;
+        padding-left: 88%;
+    }
+</style>
+
+<div class="panel ">
+    <div class="panel-heading">
+        <span  aria-hidden="true"></span> {{standardParts.part_model}}的特征点配置
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body"  >
+        <div style="margin-top:10px;width:100%;">
+            <fieldset>
+                <legend><label>工件图</label></legend>
+                <div id="draggableBox2"  >
+                    <div class="drag-box2" id="photoFrame22" >
+                        <img onmouseup="initOldxy()" id ="imageId2" ng-src="{{image_path}}" alt="拖拽图" class="drag-img" >
+                    </div>
+                    <button type="button" id="{{obj.showId}}" onClick="event.cancelBubble = true"
+                            ng-click="clickButton(obj.showId)" class="myBut  btn-draggable dddButton"
+                            ng-repeat="obj in featurePointsArr" style="top: {{obj.top}}px;
+                            left: {{obj.left}}px;width:{{obj.buttonWidth}}px;height:{{obj.buttonWidth}}px;font-size:{{obj.font_size}}px">
+                        <p class="row-border"></p>
+                        <p class="col-border"></p>
+                        {{$index+1}}
+                    </button>
+                    <input type="button" value="删除" id="btn" ng-click="deleteBut()">
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend><label>特征点调整</label></legend>
+                <div class="help-button">
+                    <div class="col-md-1 col-sm-offset-11" >
+                        <button class="btn-link" type="button"  >
+                            <i class="icon icon-question" title =
+                                    "基于工件左上角x坐标(xx)，基于工件左上角y坐标(yy) 使用中文“，”分割，输入框失去焦点后变更"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-5" style="margin-left: 4%"
+                         ng-repeat="featurePoint in featurePointsArr">
+                        <div class="input-group">
+                            <span class="input-group-addon">特征点{{$index+1}}中心位置</span>
+                            <input type="text"  ng-model=featurePoint.coordinate   ng-change="changePoint(featurePoint)"  class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-12 col-sm-offset-5" style="margin-top: 2%" d-form>
+                        <button type="button" ng-click="addButton()" class="btn btn-primary ">新增</button>
+                        <button type="button" ng-class="{true:'disabled'}[!isChange]"
+                                ng-click="saveStandardFeaturePoint()" class="btn btn-primary ">确定</button>
+                        <button type="button" ng-click="resetButton()" class="btn reset">重置</button>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+</div>

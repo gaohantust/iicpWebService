@@ -1,0 +1,13 @@
+<div class="modal-header">
+    <h4 class="modal-title" style="font-weight: bold; font-size: 18px;">结束任务确认</h4>
+    <button type="button" class="close" style="position: absolute; right: 15px; top: 15px; font-size: 20px; font-weight: bold;" ng-click="cancel()">&times;</button>
+</div>
+<div class="modal-body" style="padding: 20px; font-size: 14px;" tabindex="0" ng-keydown="$event.keyCode === 13 && continueWait()">
+    <p style="font-weight: bold; margin-bottom: 10px;">您已经点击过结束任务按钮，正在等待桁架/机器人返回安全归位信号。</p>
+    <p style="font-weight: bold; margin-bottom: 10px;">如果继续等待安全归位信号，请点击“继续等待”按钮。</p>
+    <p style="font-weight: bold; margin-bottom: 15px;">如果桁架/机器人已在安全位置，而不想等待返回安全归位信号，则可以点击“立即结束”按钮。</p>
+    <div style="text-align: right;">
+        <button class="btn btn-primary" ng-click="continueWait()" style="font-weight: bold; padding: 8px 16px;">继续等待</button>
+        <button class="btn btn-default" ng-click="forceFinishNow()" style="font-weight: bold; padding: 8px 16px;">立即结束</button>
+    </div>
+</div>

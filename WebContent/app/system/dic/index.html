@@ -1,0 +1,106 @@
+<div class="container-fluid" d-search>
+	<div class="panel ">
+		<div class="panel-heading">
+			<span class="icon icon-book" aria-hidden="true"></span> 数据字典管理
+		</div>
+		<div class="panel-body" id='abc'>
+			<form class="row">
+				<div class="col-md-4">
+					<div class="input-group">
+						<span class="input-group-addon">字典名称</span> <input d-search-element="NAME-S-LIKE" ng-model="name" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-4">
+				<div class="input-group">
+						<span class="input-group-addon">字典编码</span> <input ng-model="code" d-search-element="CODE-S-LIKE" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-4">
+					<button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<button type="submit" ng-click="edit()" class="btn btn-primary">新增</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-th-list" aria-hidden="true"></span> 字典列表
+		</div>
+		<div class="col-sm-6 " style="padding-left: 0px;">
+			<table class=" table table-bordered table-hover table-striped table-condensed tabledata">
+				<thead>
+					<tr>
+						<th class="text-center" d-search-order="name">字典名称</th>
+						<th class="text-center" d-search-order="code">字典编码</th>
+						<th class="text-center" style="width:260px">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="dic in page.rows" ng-click="next(dic)">
+						<td class="text-center-wrap" >{{dic.name}}</td>
+						<td class="text-center-wrap" >{{dic.code}}</td>
+						<td class="text-center">
+							<button type="button" ng-click="addNext(dic)" class="btn btn-sm btn-success">
+								<i class="icon-cubes"></i>新增
+							</button>
+							<button type="button" ng-click="edit(dic.id,0)" class="btn btn-sm btn-primary">
+								<i class="icon-edit"></i>修改
+							</button>
+							<button type="button" ng-click="next(dic)" class="btn btn-sm btn-success">
+								<i class="icon-cubes"></i>查看
+							</button>
+							<button type="button" class="btn btn-sm btn-danger" ng-click="remove(dic.id)">
+								<i class="icon-trash"></i>删除
+							</button>
+						</td>
+					</tr>
+				</tbody>
+				<tfoot>
+					<tr>
+						<td colspan="4">
+							<div d-search-page="page" class="btn-group" role="group" aria-label="..."></div>
+						</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+		<div class="col-sm-6" style="padding-left: 0px;max-height: 593px;overflow-y: auto;">
+			<table class=" table table-bordered table-hover table-striped table-condensed tabledata">
+				<thead>
+					<tr>
+						<th class="text-center" >字典名称</th>
+						<th class="text-center" >字典编码</th>
+						<th class="text-center" >字典描述</th>
+						<th class="text-center" >状态</th>
+						<th class="text-center" style="width:200px">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="dic in dicNext">
+						<td class="text-center-wrap">{{dic.name}}</td>
+						<td class="text-center-wrap">{{dic.code}}</td>
+						<td class="text-center-wrap colWidthOmitted" title="{{dic.dic_describe}}">{{dic.dic_describe|textLengthSet:true:'10'}}</td>
+						<td class="text-center-wrap" ng-style="{'color':dic.valid=='Y'?'green':'red'}">{{dic.valid=='Y'?'已启用':'已禁用'}}</td>
+						<td class="text-center">
+							<button type="button" ng-click="enabled(dic.id,'Y')" ng-if="dic.valid == 'N'" class="btn btn-sm btn-primary">
+								<i class="icon-toggle-off"></i>启用
+							</button>
+							<button type="button" ng-click="enabled(dic.id,'N')" ng-if="dic.valid == 'Y'" class="btn btn-sm btn-danger ">
+								<i class="icon-toggle-off"></i>禁用
+							</button>
+							<button type="button" ng-click="edit(dic.id,1)" class="btn btn-sm btn-primary">
+								<i class="icon-edit"></i>修改
+							</button>
+							<button type="button" class="btn btn-sm btn-danger" ng-click="remove(dic.id)">
+								<i class="icon-trash"></i>删除
+							</button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>

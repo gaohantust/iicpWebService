@@ -1,0 +1,27 @@
+<div>
+	<div class="panel">
+		<div class="panel-heading">
+			<span  aria-hidden="true"></span> {{standardPart.part_model}}的端拾器配置
+			<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+		</div>
+		<div class="panel-body" style="width: 100%;">
+			<div style="margin-top: 10px;">
+				<span ng-if="sorting_strategy!=12">切换磁吸：</span>
+				<span ng-if="sorting_strategy==12">切换磁吸方案：</span>
+				<div class="btn-group">
+					<button ng-repeat="sucker in standardPartSuckers" type="button" ng-click="changeSucker(sucker,true)" class="btn" ng-class="{true:'btn-primary'}[cur_standardPartSucker[0].station_no==sucker.station_no]" >{{sucker.show_name}}</button>
+				</div>
+			</div>
+			<div style="width:100%;" ng-repeat="sucker in standardPartSuckers" ng-if="cur_standardPartSucker[0].station_no==sucker.station_no">
+				<div ng-include="sucker.showPage"  ng-init="cur_standardPartSucker=cur_standardPartSucker" >
+				</div>
+			</div>
+			<div class="row" style="margin-top: 2%" ng-if="sorting_strategy==12">
+				<div class="form-group col-md-12 text-center">
+					<button class="btn" ng-click="cancel()">关闭</button>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>

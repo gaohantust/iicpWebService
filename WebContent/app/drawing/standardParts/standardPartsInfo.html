@@ -1,0 +1,127 @@
+<style>
+    fieldset {
+        padding: .35em .625em .75em;
+        margin: 0 2px;
+        border: 1px solid silver;
+        margin-top: 15px;
+        /*width: 1250px;*/
+    }
+    legend {
+        display: block;
+        width: auto;
+        padding: 0;
+        margin-bottom: 0px;
+        font-size: 18px;
+        line-height: inherit;
+        color: #333;
+        border: 0;
+        /* border-bottom: 1px solid #e5e5e5; */
+    }
+    label {
+        display: inline-block;
+        margin-bottom: 5px;
+        font-weight: inherit;
+    }
+    .opt_panal input{
+        text-align: right;
+        width: 20%;
+    }
+    .image_div_class{
+        background-color: black;
+        width: 100%;
+        height: 400px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #imageId{
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    .partInfo.truncate{
+        white-space: nowrap; /* 禁止换行 */
+        overflow: hidden; /* 隐藏溢出内容 */
+        text-overflow: ellipsis; /* 用省略号表示截断 */
+        display: inline-block;
+        width: 250px;
+        word-wrap: break-word;
+    }
+</style>
+<div class="panel ">
+    <div class="panel-heading">
+        <span  aria-hidden="true"></span>标准工件 - {{standardPart.part_model}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body"  >
+        <fieldset>
+            <legend><label>工件图</label></legend>
+            <!-- 图像 -->
+            <div id="image_div_id" class="drag  image_div_class">
+                <div  class="drag-box" >
+                    <img  id="imageId" ng-src="{{standardPart.image_path}}" class="drag-img" >
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend><label>工件信息</label></legend>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <span>型号：{{standardPart.part_model}}</span>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <span class="partInfo truncate" title="{{standardPart.size_type_name}}">尺寸类型：{{standardPart.size_type_name}}</span>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <span>重心：({{standardPart.core_x_base_part}},{{standardPart.core_y_base_part}})mm</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <span>工件尺寸：{{standardPart.part_length}} * {{standardPart.part_width}}mm</span>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <span>工件厚度：{{standardPart.part_thickness}}mm</span>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <span>工件重量：{{standardPart.part_weight}}kg</span>
+                    </div>
+                </div>
+<!--                <div class="row">-->
+<!--                    <div class="form-group col-md-12">-->
+<!--                        <span>细分拣抓取点：[{{standardPart.suckerStr1}}]mm</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="row">-->
+<!--                    <div class="form-group col-md-12">-->
+<!--                        <span>粗分拣抓取点：[{{standardPart.suckerStr2}}]mm</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="row">-->
+<!--                    <div class="form-group col-md-12">-->
+<!--                        <span>特征点：[{{standardPart.featuresStr}}]mm</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                <div class="row">-->
+<!--                    <div class="form-group col-md-12" ng-if="getPermissionsBoolean">-->
+<!--                        <span>打码位置：[{{standardPart.codingsStr}}]mm</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+                <div class="row">
+                    <div class="form-group col-md-5">
+                        <span>显示项：</span>
+                        <input type="checkbox" ng-checked=isSelectCore ng-click="showCheck('isSelectCore')">重心
+                        <input type="checkbox" ng-checked=isSelectSucker ng-click="showCheck('isSelectSucker')">抓取点
+                        <input type="checkbox" ng-checked=isSelectFeature ng-click="showCheck('isSelectFeature')">特征点
+                        <input type="checkbox" ng-if="getPermissionsBoolean" ng-checked=isSelectCoding ng-click="showCheck('isSelectCoding')"><label ng-if="getPermissionsBoolean">打码位置</label>
+                    </div>
+                    <div class="form-group col-md-1">
+                        <button ng-click="showImage()" class="btn btn-sm btn-primary">预览</button>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+</div>
+

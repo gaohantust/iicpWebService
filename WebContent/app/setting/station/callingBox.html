@@ -1,0 +1,29 @@
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <span class="icon icon-th-list" aria-hidden="true"></span> 呼叫空托盘
+            <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+        </div>
+    </div>
+    <div class="panel-body">
+        <label class="col-sm-2"><span style="color:red"> *</span>托盘类型</label>
+        <div class="col-md-8" style="margin-bottom: 20px">
+            <select	ng-model="palletSizeTypeNo"  class="form-control">
+                <option value="">请选择</option>
+                <option ng-repeat="palletSizeType in palletTypeList" value="{{palletSizeType.id}}">
+                    {{palletSizeType.size_type_name}}
+                </option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+        </div>
+        <div class="col-sm-2">
+            <button type="button" class="btn btn-primary" ng-click="savePalletType()" >保存</button>
+        </div>
+        <div class="col-sm-2">
+            <button type="button" class="btn btn-secondary" ng-click="cancel()">关闭</button>
+        </div>
+
+    </div>
+</div>
+

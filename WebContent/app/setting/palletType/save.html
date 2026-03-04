@@ -1,0 +1,129 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span> {{title}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red"> * </span>托盘类型编号</label>
+                <div class="col-md-8">
+                    <input class="form-control"   d-maxlength="40"  d-require ng-model="size_type_no" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red"> * </span>托盘类型名称</label>
+                <div class="col-md-8">
+                    <input class="form-control"
+                          d-maxlength="40"  d-require ng-model="size_type_name"/>
+                </div>
+            </div>
+
+            <div class="form-group">
+
+                <label class="col-sm-3"><span style="color:red"> * </span>托盘长度</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                            <input type="text" d-require ng-model="length" oninput="if(value<=0)value='';if(value>=30000)value=30000;" d-pattern-double ng-blur="saveDoubleDecimal('length')"
+                                    class="form-control">
+                            <span class="input-group-addon"> mm</span>
+                     </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red"> * </span>托盘宽度</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input type="text" d-require ng-model="width" oninput="if(value<=0)value='';if(value>=30000)value=30000;" d-pattern-double ng-blur="saveDoubleDecimal('width')"
+                                 class="form-control">
+                        <span class="input-group-addon"> mm</span>
+                    </div>
+                </div>
+            </div>
+            <!--托盘边框高度-->
+            <div class="form-group">
+                <label class="col-sm-3">托盘边框高度</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input type="text" ng-model="height"
+                                 d-pattern-double ng-blur="saveDoubleDecimal('height')" class="form-control">
+                        <span class="input-group-addon"> mm</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3">最大码放高度</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input ng-model="max_height" type="text"  d-pattern-double ng-blur="saveDoubleDecimal('max_height')"
+                                 class="form-control">
+                        <span class="input-group-addon"> mm</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-3">每摞最大码放数量</label>
+                <div class="col-md-8">
+<!--                    <input type="text" ng-model="max_qty" d-pattern="^([1-9]\d*|0)(\.\d{1,2})?$"-->
+<!--                            d-mes="只可输入数字、小数点后最多支持两位小数" class="form-control">-->
+                    <input type="text"  ng-model="max_qty"  d-pattern-int class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3">最大码放重量</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input ng-model="max_weight" type="text"  d-pattern-double ng-blur="saveDoubleDecimal('max_weight')"
+                                 class="form-control">
+                        <span class="input-group-addon"> kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group"  style="display: flex">
+                <label class="col-sm-3"><span style="color:red"> * </span>满盘空网格最大占比</label>
+                <div class="col-md-8">
+                    <input type="text" d-require ng-model="palletType.empty_grid_rate"  d-pattern-double ng-blur="saveDoubleDecimal('palletType.empty_grid_rate')"
+                           d-min="0" d-max="100" class="form-control">
+                </div>
+                <span style="display: flex; justify-content: center; align-items: center;">
+					<i type="text" style="color: #880000" class="icon icon-question" data-toggle="tooltip" data-placement="right" title="请输入小数形式"></i>
+				</span>
+
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-3"><span style="color:red"> * </span>是否虚拟托盘</label>
+                <div class="col-md-8" >
+                    <label class="radio-inline">
+                        <input type="radio" d-require ng-model="is_virtual" value="1"  />是
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" d-require ng-model="is_virtual" value="0"  />否
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-3">可放置工件尺寸类型</label>
+                <div class="col-md-8" >
+                    <div class="input-group">
+                        <div ng-repeat="type in partSizeType" style="margin-right: 7px;float:left;">
+                            <input  type="checkbox" name="type.size_type_name" ng-checked="type.type == 1"
+                                    ng-click="sub(type.size_type_no)">{{type.size_type_name}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" id="editSaveType">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

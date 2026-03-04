@@ -1,0 +1,186 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-user" aria-hidden="true"></span>{{title}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>磨具编号:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1 || saveType == 3" ng-model="polisher.polisher_no" d-maxlength="40"
+                           class="form-control" d-require/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>磨具名称:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.polisher_name"
+                           d-maxlength="30" d-require/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>磨具类型:</label>
+                <div class="col-md-5">
+                    <select ng-disabled="isView == 1 || saveType == 3" class="form-control" ng-change="changePolisherType()"
+                            ng-model="polisher.polisher_type" d-dic="polisher_type" d-require></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>磨具长度:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.polisher_length"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.polisher_length')" d-require/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>磨具宽度:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.polisher_width"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.polisher_width')" d-require/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">尖部直径:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.tip_diameter"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.tip_diameter')"/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">粗刀直径:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.fat_diameter"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.fat_diameter')"/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">细刀直径:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.thin_diameter"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.thin_diameter')"/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">最小工作高度:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.min_work_height"
+                           d-pattern-double="-1"
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.min_work_height')"/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">打磨深度:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.polish_depth"
+                           d-pattern-double
+                           d-max="2147483647" ng-blur="saveDoubleDecimal('polisher.polish_depth')"/>
+                </div>
+                <div class="col-sm-2">
+                    mm
+                </div>
+            </div>
+            <div class="form-group" ng-if="polisher.polisher_type==1">
+                <label class="col-sm-4">最大工件模板数:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.max_part_templates"
+                           d-pattern="^-?[0-9]\d*$" d-mes="该项必须是整数" d-max="2147483647"
+                           d-min="0"/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4">开始使用日期:</label>
+                <div class="col-md-5">
+                    <div class="input-group" ng-if="polisher.polisher_type==2">
+                        <input type="text" ng-disabled="isView == 1" d-date ng-model="dateAndTime.polisher_date"
+                               class="form-control" ng-change="changeDate()">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="dateAndTime.polisher_time" ng-disabled="isView == 1" class="form-control"
+                               type="text"/>
+                        <a href="" class="input-group-addon" role="button" ng-click="clearDate()"><span
+                                class="icon-remove"></span></a>
+                    </div>
+                    <div class="input-group" ng-if="polisher.polisher_type==1">
+                        <input type="text" class="form-control" ng-disabled="isView == 1" d-date
+                               ng-model="polisher.start_use_date"/>
+                        <a href="" class="input-group-addon" role="button" ng-click="clearDate()"><span
+                                class="icon-remove"></span></a>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>使用寿命:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.service_life"
+                           d-pattern="^-?[0-9]\d*$" d-mes="该项必须是整数" d-max="2147483647" d-require
+                           d-min="0"/>
+                </div>
+                <div class="col-sm-2">
+                    {{polisher.polisher_type==1?"（天）":"（小时）"}}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>旋转方向:</label>
+                <div class="col-md-5">
+                    <label class="radio-inline">
+                        <input type="radio" name="rotation_direction" ng-model="polisher.rotation_direction" value="1" ng-disabled="state == 4||isView == 1">
+                        顺时针
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="rotation_direction" ng-model="polisher.rotation_direction" value="0" ng-disabled="state == 4||isView == 1">
+                        逆时针
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red">  </span>工位编号:</label>
+                <div class="col-md-5">
+                    <!--<span class="input-group-addon">工位</span>-->
+                    <select class="form-control" ng-model="polisher.station_no" ng-disabled="isView == 1">
+                        <option value="" selected="selected">请选择</option>
+                        <option ng-repeat="s2 in stationTree" value="{{s2.stationNo}}">{{s2.level
+                            ==1?s2.stationName:""}}
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-4"><span style="color:red"> * </span>视觉工控机报文目录:</label>
+                <div class="col-md-5">
+                    <input ng-disabled="isView == 1" class="form-control" ng-model="polisher.vision_dirs"
+                           d-maxlength="512" d-require/>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" d-submit="save()" ng-if="isView == 0">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

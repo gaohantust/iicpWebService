@@ -1,0 +1,73 @@
+<style>
+
+</style>
+<div class="panel" d-search>
+    <div class="panel-heading">
+        <span  aria-hidden="true"></span> 人工确认{{name}}结果
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body" style="padding-left: 0px;max-height: 600px;overflow-y: auto;">
+        <form class="row" style="display:none;"> <!-- 没有form 分页不能用-->
+            <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+        </form>
+        <table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 40px"><input type="checkbox" ng-click="selAll()" ng-checked="isSelAll()"></th>
+                    <th class="text-center" style="width: 100px">缩略图</th>
+                    <th class="text-center" style="width: 80px">工件型号</th>
+                    <th class="text-center" style="width: 80px">任务编号</th>
+                    <th class="text-center" style="width: 80px">套料图型号</th>
+                    <th class="text-center" style="width: 70px">工件序号</th>
+                    <th class="text-center" style="width: 90px">一级工位编号</th>
+                    <th class="text-center" style="width: 90px">二级工位编号</th>
+                    <th class="text-center" style="width: 90px">三级工位编号</th>
+                    <th class="text-center" style="width: 90px">分配托盘位置编号</th>
+                    <th class="text-center" style="width: 90px">分配托盘编号</th>
+                    <th class="text-center" style="width: 80px">工件位置号</th>
+                    <th class="text-center" style="width: 150px">请求托盘位置时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="page in pages.rows" style="position:relative">
+                    <td class="text-center"><input type="checkbox" ng-checked="isSel(page)" ng-click="addSel(page)">
+                    </td>
+                    <td class="text-center">
+                        <div class="demo-image__preview" id="confirm_pallet_result_table{{$index}}">
+                            <el-image style="width: 100px; " :src="url" class="img-thumbnail"
+                                      :preview-src-list="srcList"></el-image>
+                        </div>
+                    </td>
+                    <td class="text-center text-ellipsis" title="{{page.part_model}}">{{page.part_model}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.task_no}}">{{page.task_no}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.casing_model}}">{{page.casing_model}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.sort_number}}">{{page.sort_number}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.station_no1}}">{{page.station_no1}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.station_no2}}">{{page.station_no2}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.station_no3}}">{{page.station_no3}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.pallet_position_no}}">{{page.pallet_position_no}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.pallet_no}}">{{page.pallet_no}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.part_position_no}}">{{page.part_position_no}}</td>
+                    <td class="text-center text-ellipsis" title="{{page.request_time_str}}">{{page.request_time_str}}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="13">
+                        <div d-search-page="pages" class="btn-group"></div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="form-group" style="text-align: right;">
+            <button type="button" class="btn btn-sm btn-primary" ng-click="palletConfirm(1)">
+                {{name}}成功
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" ng-click="palletConfirm(2)">
+                {{name}}失败
+            </button>
+        </div>
+    </div>
+</div>
+

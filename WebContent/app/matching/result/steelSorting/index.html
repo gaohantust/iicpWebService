@@ -1,0 +1,183 @@
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-laptop" aria-hidden="true"></span> 钢板分拣产量统计
+		</div>
+		<!--String sql = "select task_no,start_time,tasks_status from tasks";-->
+		<div class="panel-body" >
+			<form class="row">
+				<div class="form-group col-md-8">
+					<div class="input-group">
+						<span class="input-group-addon">开始时间</span>
+						<input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+						<span class="input-group-addon">结束时间</span>
+
+						<input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+						<span class="input-group-addon fix-border fix-padding"></span>
+						<input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+						<a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+					</div>
+				</div>
+				<div class=" col-md-2">
+					<div class="btn-group">
+						<input type="hidden" ng-model="viewType" />
+						<button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==0]" ng-click="viewType = 0" d-search-submit="query()">时</button>
+						<button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==1]" ng-click="viewType = 1" d-search-submit="query()">天</button>
+						<button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==2]" ng-click="viewType = 2" d-search-submit="query()">周</button>
+						<button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==3]" ng-click="viewType = 3" d-search-submit="query()">月</button>
+					</div>
+				</div>
+				<div class="col-md-2">
+					<button type="submit" d-search-submit="query()"
+							class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+					<button type="submit" ng-click="export()"
+							class="btn btn-success">导出</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<div id="chartContainer"></div>
+	<div style="margin-bottom: 32px">
+		<div style="display: block;float: right;margin-left: 10px">
+			<input type="checkbox" id="option2" ng-checked="showSuccessRate2" ng-click="changeSuccessRate2()"  checked="checked" />
+			<label for="option2">分拣成功率2</label>
+		</div>
+		<div style="display: block;float: right;">
+			<input type="checkbox" id="option1" ng-checked="showSuccessRate1" ng-click="changeSuccessRate1()"  />
+			<label for="option1">分拣成功率1</label>
+		</div>
+	</div>
+	<div style="overflow-y: auto;" id="steelSortingResult">
+		<table class="table table-bordered datatable">
+			<thead>
+			<tr>
+				<th class="text-center " data-width="70">分拣时间({{typeName}})</th>
+				<th class="text-center" data-width="80">分拣钢板数</th>
+				<th class="text-center" data-width="70">工件数</th>
+				<th class="text-center flex-col" data-width="110">配置失败数</th>
+				<th class="text-center flex-col" data-width="110">无需分拣数</th>
+				<th class="text-center flex-col" data-width="110">分拣成功数</th>
+				<th ng-show="showSuccessRate1" class="text-center flex-col" data-width="140">分拣成功率1
+					<button class="btn-link" type="button"  >
+						<i class="icon icon-question" title="分拣成功率1 = 分拣成功数 /  (配置失败数 + 分拣成功数 + 分拣失败数 + 强制结束数)  × 100  %"></i>
+					</button>
+				</th>
+				<th ng-show="showSuccessRate2"  class="text-center flex-col" data-width="140">分拣成功率2
+					<button class="btn-link" type="button"  >
+						<i class="icon icon-question" title="分拣成功率2 = 分拣成功数 /  (配置失败数 + 分拣成功数 + 分拣失败数 )  × 100  %"></i>
+					</button>
+				</th>
+				<th class="text-center flex-col" data-width="110">分拣失败数</th>
+				<th class="text-center flex-col" data-width="110">强制结束数</th>
+				<th class="text-center flex-col" data-width="110">未分拣数</th>
+
+				<th class="text-center flex-col" data-width="110">无工件数</th>
+				<th class="text-center flex-col" data-width="110">未识别数</th>
+				<th class="text-center flex-col" data-width="170">无法分拣(超出托盘)数</th>
+				<th class="text-center flex-col" data-width="170">托盘无法放置该工件数</th>
+
+				<th class="text-center flex-col " data-width="150">叠件无法抓取数</th>
+				<th class="text-center flex-col " data-width="150">抓取失败数</th>
+
+				<th class="text-center flex-col" data-width="160">行程受限无法抓取数</th>
+
+				<th class="text-center flex-col " data-width="150">码盘失败数</th>
+				<th class="text-center flex-col " data-width="150">人工分拣失败数</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr ng-repeat="data in pages.rows">
+				<td class="text-center " title="{{data.dateForTable}}" style="text-overflow:ellipsis">{{data.dateForTable}}</td>
+				<td class="text-center " title="{{data.steels}}" style="text-overflow:ellipsis">{{data.steels}}</td>
+				<td class="text-center " title="{{data.part_num}}" style="text-overflow:ellipsis">{{data.part_num}}</td>
+				<td class="text-center " title="{{data.configured_failed_nums}}" style="text-overflow:ellipsis">{{data.configured_failed_nums}}</td>
+				<td class="text-center " title="{{data.noneed_sorting_nums}}" style="text-overflow:ellipsis">{{data.noneed_sorting_nums}}</td>
+				<td class="text-center " title="{{data.succeed_nums}}" style="text-overflow:ellipsis">{{data.succeed_nums}}</td>
+				<td ng-show="showSuccessRate1" class="text-center" title="{{data.success_rate}}">{{data.success_rate}}</td>
+				<td ng-show="showSuccessRate2" class="text-center" title="{{data.success_rate2}}">{{data.success_rate2}}</td>
+				<td class="text-center " title="{{data.failed_nums}}" style="text-overflow:ellipsis">{{data.failed_nums}}</td>
+				<td class="text-center " title="{{data.force_finished_nums}}" style="text-overflow:ellipsis">{{data.force_finished_nums}}</td>
+				<td class="text-center " title="{{data.not_sorting_nums}}" style="text-overflow:ellipsis">{{data.not_sorting_nums}}</td>
+
+				<td class="text-center " title="{{data.no_part_nums}}" style="text-overflow:ellipsis">{{data.no_part_nums}}</td>
+				<td class="text-center " title="{{data.unidentified_nums}}" style="text-overflow:ellipsis">{{data.unidentified_nums}}</td>
+				<td class="text-center " title="{{data.over_pallet_nums}}" style="text-overflow:ellipsis">{{data.over_pallet_nums}}</td>
+				<td class="text-center " title="{{data.can_not_put_nums}}" style="text-overflow:ellipsis">{{data.can_not_put_nums}}</td>
+
+				<td class="text-center text-ellipsis" title="{{data.laminated_nums}}">{{data.laminated_nums}}</td>
+				<td class="text-center text-ellipsis" title="{{data.auto_failed_nums}}">{{data.auto_failed_nums}}</td>
+
+				<td class="text-center " title="{{data.route_limited_nums}}" style="text-overflow:ellipsis">{{data.route_limited_nums}}</td>
+
+				<td class="text-center text-ellipsis" title="{{data.stock_failed_nums}}">{{data.stock_failed_nums}}</td>
+				<td class="text-center text-ellipsis" title="{{data.manual_failed_nums}}">{{data.manual_failed_nums}}</td>
+			</tr>
+			<tr ng-if="viewType!=0">
+				<td class="text-center text-ellipsis">总计：</td>
+				<td class="text-center text-ellipsis">{{getTotal('steels')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('part_num')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('configured_failed_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('noneed_sorting_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('succeed_nums')}}</td>
+				<td ng-show="showSuccessRate1" class="text-center text-ellipsis">{{sortingSuccessRateAll}}</td>
+				<td ng-show="showSuccessRate2" class="text-center text-ellipsis">{{sortingSuccessRateAll2}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('failed_nums')}} </td>
+				<td class="text-center text-ellipsis">{{getTotal('force_finished_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('not_sorting_nums')}}</td>
+
+				<td class="text-center text-ellipsis">{{getTotal('no_part_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('unidentified_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('over_pallet_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('can_not_put_nums')}}</td>
+
+				<td class="text-center text-ellipsis">{{getTotal('laminated_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('auto_failed_nums')}}</td>
+
+				<td class="text-center text-ellipsis">{{getTotal('route_limited_nums')}}</td>
+
+				<td class="text-center text-ellipsis">{{getTotal('stock_failed_nums')}}</td>
+				<td class="text-center text-ellipsis">{{getTotal('manual_failed_nums')}}</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+</div>
+<style>
+	.datatable-head{
+		margin-top: -35px;
+	}
+
+	.datatable-rows{
+		margin-top: 30px;
+	}
+	#chartContainer{
+		width: 1200px;
+		height: 350px;
+		margin: 0 auto;
+	}
+	.datatable > .scroll-wrapper {
+		position: absolute;
+		width: 80%;
+		bottom: 10px;
+	}
+</style>
+
+<script>
+	$(function() {
+		window.onresize = function() {
+			changeDivHeight();
+		}
+		function changeDivHeight() {
+			<!--获取可视窗口高度并为特定数据设置高度-->
+			var h = document.documentElement.clientHeight;
+			$('#steelSortingResult').css({'max-height': (h - 600) + 'px'});
+		}
+		changeDivHeight();
+	});
+</script>

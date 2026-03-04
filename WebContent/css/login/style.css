@@ -1,0 +1,19 @@
+@charset "utf-8";
+/* CSS Document */
+body{width:100%; background:url(../../images/login/bg.jpg) top repeat-x;margin-top:8px;}
+.all{width:1200px;margin:18px auto;}
+.top{/* width:1200px;  */float:left;}
+.loginTop{/* width:1200px;  */float:left;}
+.top img{height:62px; float:left; }
+.loginTop img{height: 40px; }
+.main{width:1200px; height:439px; float:left; background:url(../../images/login/banner.jpg) no-repeat left top;}
+.cont{width:287px; padding-left:36px; height:338px; border-radius:8px; box-shadow:7px 7px 7px #2d47a4; background:#FFF; margin-top:52px; margin-left:708px;box-sizing: content-box;}
+.cont_tit{height:23px; float:left; margin-top:45px; padding-left:69px; margin-bottom:33px;}
+.cont_m{width:252px; height:41px; float:left; background:#FFF; border:#dadada solid 1px; }
+.cont_m img{height:15px; float:left;padding-top:12px; padding-left:8px; padding-right:14px;box-sizing: content-box;}
+.con_inp{width:210px; height:391px; float:left;}
+.con_inp input{border:none; width:210px; font-size:14px; color:#adacac; height:39px; line-height:41px;}
+
+.but_dl{width:253px; height:41px; float:left; margin-top:26px;}
+.but_dl button{width:253px; height:41px; background:url(../../images/login/button.jpg) no-repeat left top; border:none; font-size:18px; color:#FFF;}
+.login-desc {float:left;font-size:13px;width:291px;height:40px;margin-top:25px;color:red;text-align:center;margin-left: auto;margin-right: auto;}

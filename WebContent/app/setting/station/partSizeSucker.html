@@ -1,0 +1,168 @@
+<style>
+	.modal-dialog{
+		width: 1350px;
+	}
+	.form-group-sucker .col-md-1{
+		width: 11%;
+	}
+	.form-group-sucker .col-md-2{
+		width: 14%;
+	}
+	.form-horizontal{
+		height: 600px; /* 设置高度，小于内容高度时出现滚动条 */
+		overflow-y: auto; /* 纵向滚动条，需要时显示 */
+	}
+</style>
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-station" aria-hidden="true"></span>配置端拾器<!-- 端拾器关系-{{stationName}}工位-->
+			<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+		</div>
+		<div class="panel-body">
+			<form class="row">
+				<div class="form-group col-md-4">
+					<div class="input-group">
+						<span class="input-group-addon">工位</span>
+						<select class="form-control"  ng-model="stationNo" >
+							<option value="" selected="selected">请选择</option>
+							<option ng-repeat="s2 in stations1" value="{{s2.stationNo}}" ng-selected="s2.stationNo == stationNo " >{{s2.stationName}}</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-group col-md-4">
+					<div class="input-group">
+						<span class="input-group-addon">工件尺寸类型</span>
+						<select class="form-control"  ng-model="sizeType" >
+							<option value="" selected="selected">请选择</option>
+							<option ng-repeat="s2 in partSizeTypes" value="{{s2.size_type_no}}"  >{{s2.size_type_name}}</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<button type="submit" d-search-submit="load()" class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div class="panel " d-form>
+		<div class="panel-body">
+			<div class="form-horizontal" >
+				<div class="panel panel-info" ng-repeat="config in configs">
+					<div class="panel-heading" contenteditable="false" style="background-color: #a3e0e6;">
+						<form class="row">
+							<div class="form-group col-md-3">
+								<div class="input-group">
+									<span>工位：</span>
+									<span ng-if="config.station_no!=''">{{config.station_name}}({{config.station_no}})</span>
+								</div>
+							</div>
+							<div class="form-group col-md-3">
+								<div class="input-group">
+									<span >工件尺寸类型：</span>
+									<span ng-if="config.size_type_no>=0">{{config.size_type_name}}({{config.size_type_no}})</span>
+								</div>
+							</div>
+							<div class="form-group col-md-3">
+								<div class="input-group">
+									<span >端拾器：</span>
+									<span ng-if="config.sucker_id!=''">{{config.sucker_name}}({{config.sucker_id}})</span>
+								</div>
+							</div>
+							<div class="form-group col-md-3">
+								<div class="input-group">
+									<span>端拾器类型：</span>
+									<span ng-if="config.sucker_type!=''">{{config.sucker_type_name}}({{config.sucker_type}})</span>
+								</div>
+							</div>
+						</form>
+					</div>
+					<div class="panel-body" >
+						<div class="form-group form-group-sucker">
+							<label class="col-md-1"><span style="color: red">*</span>端拾器：</label>
+							<div class="col-md-2">
+								<select class="form-control" ng-model="config.sucker_id">
+									<option value="">请选择</option>
+									<option ng-repeat="s in partSizes" value="{{s.id}}" ng-selected="s.id == config.sucker_id ">{{s.sucker_name}}</option>
+								</select>
+							</div>
+							<label class="col-md-1" ng-if="config.sucker_id!=''"><span style="color: red">*</span>允许吸住超出工件：</label>
+							<div class="col-md-2" ng-if="config.sucker_id!=''">
+								<label class="radio-inline">
+									<input type="radio" name="allow_exceed{{config.station_no}}{{config.size_type_no}}" ng-model="config.allow_exceed" value="1"> 是
+								</label>
+								<label class="radio-inline">
+									<input type="radio" name="allow_exceed{{config.station_no}}{{config.size_type_no}}" ng-model="config.allow_exceed" value="0" > 否
+								</label>
+							</div>
+							<label class="col-md-1" ng-if="config.sucker_id!=''"><span style="color: red">*</span>最少需匹配吸柱数：</label>
+							<div class="col-md-2" ng-if="config.sucker_id!=''">
+								<input type="text" class="form-control" ng-model="config.min_cylinder_num" d-require d-pattern-int>
+							</div>
+							<label class="col-md-1" ng-if="config.sucker_id!=''"><span style="color: red">*</span>打码失败分拣码盘要求：</label>
+							<div class="col-md-2" ng-if="config.sucker_id!=''">
+								<select class="form-control" ng-model="config.coding_failed_demand" d-dic="coding_failed_demand"  d-require></select>
+							</div>
+						</div>
+						<div class="form-group form-group-sucker" ng-if="config.sucker_id!=''">
+							<label class="col-md-1"><span style="color: red">*</span>最小吸力系数：</label>
+							<div class="col-md-2">
+								<input type="text" class="form-control" ng-model="config.min_suction_factor"  d-require  d-pattern-double ng-blur="saveDoubleDecimal('config.min_suction_factor')">
+							</div>
+							<label class="col-md-1"><span style="color: red">*</span>最大吸力系数：</label>
+							<div class="col-md-2">
+								<input type="text" class="form-control" ng-model="config.max_suction_factor"  d-require  d-pattern-double ng-blur="saveDoubleDecimal('config.max_suction_factor')">
+							</div>
+							<label class="col-md-1"><span style="color: red">*</span>最大负载：</label>
+							<div class="col-md-2">
+								<input type="text" class="form-control" ng-model="config.sucker_max_load" d-require d-pattern-int>
+							</div>
+							<label class="col-md-1"><span style="color: red">*</span>抓取码放类型：</label>
+							<div class="col-md-2">
+								<select class="form-control" ng-model="config.grab_put_type" d-dic="grab_put_type"  d-require></select>
+							</div>
+						</div>
+						<div class="form-group form-group-sucker" ng-if="config.sucker_id!=''">
+							<label class="col-md-1">联抓型号类型：</label>
+							<div class="col-md-2">
+								<select class="form-control" ng-model="config.joint_grab_model_type" d-dic="joint_grab_model_type" ></select>
+							</div>
+							<label class="col-md-1">联抓窗口长度：</label>
+							<div class="col-md-2">
+								<input type="text" class="form-control" ng-model="config.joint_grab_view_length"   d-pattern-double ng-blur="saveDoubleDecimal('config.max_suction_factor')">
+							</div>
+							<label class="col-md-1">联抓窗口宽度：</label>
+							<div class="col-md-2">
+								<input type="text" class="form-control" ng-model="config.joint_grab_view_width"  d-pattern-int>
+							</div>
+							<label class="col-md-1">联抓工件朝向：</label>
+							<div class="col-md-2">
+								<select class="form-control" ng-model="config.joint_grab_orientation" d-dic="joint_grab_orientation" ></select>
+							</div>
+						</div>
+						<div class="form-group form-group-sucker" ng-if="config.sucker_id!=''">
+							<label class="col-md-1"><span style="color: red">*</span>状态：</label>
+							<div class="col-md-10">
+								<label class="radio-inline">
+									<input type="radio" name="status{{config.station_no}}{{config.size_type_no}}" ng-model="config.status" value="1" > 启用
+								</label>
+								<label class="radio-inline">
+									<input type="radio" name="status{{config.station_no}}{{config.size_type_no}}" ng-model="config.status" value="0" > 禁用
+								</label>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-12 text-center">
+					<button class="btn btn-primary" d-submit="save()">保存</button>
+					<button class="btn" ng-click="cancel()">关闭</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

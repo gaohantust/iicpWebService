@@ -1,0 +1,48 @@
+<div class="panel ">
+	<div class="panel-body">
+		<div class="panel">
+			<div class="panel-heading">
+				<span class="icon icon-th-list" aria-hidden="true"></span> 查看虚拟托盘信息
+				<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+			</div>
+			<table
+					class="table table-bordered table-hover table-striped table-condensed tabledata">
+				<thead>
+				<tr>
+					<th class="text-center" width="20%">批次号</th>
+					<th class="text-center" width="10%">分拣工位</th>
+					<th class="text-center" width="15%">开始时间</th>
+					<th class="text-center" width="15%">结束时间</th>
+					<th class="text-center"width="10%" >任务号</th>
+					<th class="text-center" width="10%">虚拟托盘位置</th>
+					<th class="text-center" width="105px">工件缩略图</th>
+					<th class="text-center" width="10%">工件型号</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr ng-repeat="palletInfor in palletInfors track by $index" >
+					<td class="text-center">{{palletInfor.id}}</td>
+					<td class="text-center">{{palletInfor.sort_station_no}}</td>
+					<td class="text-center">{{palletInfor.start_time|date : 'yyyy-MM-dd'}}</td>
+					<td class="text-center">{{palletInfor.end_time|date : 'yyyy-MM-dd'}}</td>
+					<td class="text-center">{{palletInfor.task_no}}</td>
+					<td class="text-center">{{palletInfor.pallet_position_no}}</td>
+					<td class="text-center">
+						<div class="demo-image__preview"  id="pallet_infors_table{{$index}}">
+							<el-image style="width: 100px" :src="url" :preview-src-list="srcList"></el-image>
+						</div>
+					</td>
+					<td class="text-center">{{palletInfor.part_model}}</td>
+				</tr>
+				</tbody>
+				<tfoot ng-if="palletInfors.length == 0">
+				<tr>
+					<td colspan="8" class="text-center">
+						<div  class="btn-group"><div>未查询到匹配的数据！</div></div>
+					</td>
+				</tr>
+				</tfoot>
+			</table>
+		</div>
+	</div>
+</div>

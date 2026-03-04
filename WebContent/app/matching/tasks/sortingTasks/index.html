@@ -1,0 +1,98 @@
+<div class="container-fluid" d-search>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-laptop" aria-hidden="true"></span> 分拣
+		</div>
+		<!--String sql = "select task_no,start_time,tasks_status from tasks";-->
+		<div class="panel-body">
+			<form class="row">
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">任务编号</span> <input
+							d-search-element="task_no-S-LIKE" ng-model="sorting.task_no" type="text"
+							class="form-control">
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">工位</span>
+						<select ng-model="sorting.station_no3" class="form-control" d-search-element="station_no3-S-EQ">
+							<option value="">全部</option>
+							<option ng-repeat="station in stationNames"
+									value="{{station.station_no}}">{{station.station_name}}</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">任务状态</span>
+						<select ng-model="sorting.task_status" d-search-element="task_status-S-EQ"
+								d-dic="task_status" d-can-choose="-1,1,2,98,99" d-all="1" class="form-control">
+						</select>
+					</div>
+				</div>
+				<!--<div class="form-group col-md-3">
+					<div class="input-group">
+						<span class="input-group-addon">解析状态</span>
+						<select ng-model="status" d-search-element="status-S-EQ"
+								d-dic="casings_status" d-can-choose="1,2,3" d-all="1" class="form-control">
+						</select>
+					</div>
+				</div>-->
+				<div class="col-md-3">
+					<button type="submit" d-search-submit="query()"
+						class="btn btn-primary">查询</button>
+					<button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	<div class="panel">
+		<div class="panel-heading">
+			<span class="icon icon-th-list" aria-hidden="true"></span> 分拣生产任务列表
+		</div>
+		<table
+			class="table table-bordered table-hover table-striped table-condensed tabledata" style="table-layout: fixed;">
+			<thead>
+				<tr>
+					<th class="text-center" style="width:80px">序号</th>
+					<th class="text-center" d-search-order="task_no" style="width:80px">任务编号</th>
+					<th class="text-center" d-search-order="start_time" width="80px">下发任务时间</th>
+					<th class="text-center" d-search-order="station_name" width="80px">一级工位名称</th>
+					<th class="text-center" d-search-order="station_no3" width="80px">三级工位编号</th>
+					<th class="text-center" d-search-order="task_status" width="80px">任务状态</th>
+					<th class="text-center" width="100px">操作</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr ng-repeat="sorting in sortings.rows" >
+					<td class="text-center">{{(sortings.currentPage - 1) * (sortings.pageSize) + ($index + 1)}}</td>
+					<td class="text-center colWidthOmitted" title="{{sorting.task_no}}">{{sorting.task_no}}</td>
+					<td class="text-center colWidthOmitted" title="{{sorting.start_time}}">{{sorting.start_time}}</td>
+					<td class="text-center colWidthOmitted" title="{{sorting.station_name}}">{{sorting.station_name}}</td>
+					<td class="text-center colWidthOmitted" title="{{sorting.station_no3}}">{{sorting.station_no3}}</td>
+					<td class="text-center colWidthOmitted" title="{{sorting.task_status_str}}">{{sorting.task_status_str}}</td>
+
+					<td class="text-center-wrap">
+						<button type="button" ng-click="viewDetail(sorting.task_no)" class="btn btn-sm btn-primary">
+							<i class="icon-edit"></i>查看
+						</button>
+						<button type="button" id="remove{{$index}}" class="btn btn-sm btn-danger" ng-click="remove(sorting.task_no,sorting.task_status)">
+							<i class="icon-trash"></i>删除
+						</button>
+						<button type="button" id="finish{{$index}}" class="btn btn-sm btn-warning" ng-if="sorting.task_status===1" ng-click="finish(sorting.task_no,$index)">
+							<i class="icon-trash"></i>强制结束
+						</button>
+					</td>
+				</tr>
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="7">
+						<div d-search-page="sortings" class="btn-group" role="group" aria-label="..."></div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>

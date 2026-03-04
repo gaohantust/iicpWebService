@@ -1,0 +1,60 @@
+<div class="panel" style="width: 100%">
+    <!--        -->
+    <div class="panel-heading" style="text-align: initial;">
+        <span class="icon icon-th-list" aria-hidden="true"></span> 合盘任务详情
+        <button type="button" class="close" ng-click="cancel() ">
+            <span style="color:black;" aria-hidden="true">×</span>
+        </button>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <div class="form-group col-md-3">
+                <div class="input-group" style="width: 500px">
+                    <span>任务编号：</span>
+                    <span>{{taskNo}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel" style="width: 100%">
+    <div class="panel-heading" style="text-align: initial;">
+        <span class="icon icon-th-list" aria-hidden="true"></span> 工件列表
+    </div>
+    <table class="table table-bordered datatable">
+        <thead>
+        <tr>
+            <th class="text-center flex-col" data-width="100">工件型号</th>
+            <th class="text-center flex-col" data-width="100">尺寸</th>
+            <th class="text-center flex-col" data-width="100">长度</th>
+            <th class="text-center flex-col" data-width="100">宽度</th>
+            <th class="text-center flex-col" data-width="100">厚度</th>
+            <th class="text-center flex-col" data-width="100">需分拣数量</th>
+            <th class="text-center flex-col" data-width="100">工件打码区域坐标</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr ng-repeat="detail in details" style="position:relative">
+            <!--工件序号-->
+            <td class="text-center" title="{{detail.part_model}}">{{detail.part_model}}</td>
+            <!--型号-->
+            <td class="text-center" title="{{detail.size_type_no}}">{{detail.size_type_no}}</td>
+            <!--厚度(mm)-->
+            <td class="text-center text-ellipsis" title="{{detail.part_lenth}}">{{detail.part_lenth}}</td>
+            <!--重量(kg)-->
+            <td class="text-center text-ellipsis" title="{{detail.part_width}}">{{detail.part_width}}</td>
+            <!--重量(kg)-->
+            <td class="text-center text-ellipsis" title="{{detail.part_thickness}}">{{detail.part_thickness}}</td>
+            <!--重量(kg)-->
+            <td class="text-center text-ellipsis" title="{{detail.partcount}}">{{detail.partcount}}</td>
+            <!--重量(kg)-->
+            <td class="text-center text-ellipsis" title="{{detail.xylocation}}">{{detail.xylocation}}</td>
+            <!--重量(kg)-->
+            </td>
+
+        </tr>
+        </tbody>
+    </table>
+</div>

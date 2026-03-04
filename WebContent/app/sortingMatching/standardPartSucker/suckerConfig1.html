@@ -1,0 +1,222 @@
+<style>
+
+	.image_div_class{
+		background-color: black;
+		width: 100%;
+		height: 300px;
+		position: relative;
+		opacity:1;
+		overflow: hidden;
+	}
+	#imageId{
+		position: relative;
+		opacity:1;
+		overflow: hidden;
+	}
+	.input-group-front{
+		position: absolute;
+	}
+	.left{
+		top: 25px;
+		left: 9px;
+
+	}
+	.right{
+		top: 25px;
+		left: 75px;
+	}
+	.up{
+		top: 0px;
+		left: 36px;
+	}
+	.down{
+		top: 47px;
+		left: 36px;
+	}
+	.c-left{
+		top: 25px;
+		left: 20px;
+	}
+	.c-right{
+		top: 25px;
+		left: 40px;;
+	}
+	#movingBtnLeft{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 15px;
+		height: 24px;
+		top: 20%;
+		left: 5%;
+		z-index: 999999999;
+	}
+	#movingBtnRight{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 15px;
+		height: 24px;
+		top: 20%;
+		right: 5%;
+		z-index: 999999999;
+	}
+	#movingBtnUp{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 24px;
+		height: 15px;
+		top: 9%;
+		z-index: 999999999;
+	}
+	#movingBtnDown{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 24px;
+		height: 15px;
+		bottom: 9%;
+		z-index: 999999999;
+	}
+
+	#movingBtnCLeft{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 18px;
+		height: 35px;
+		top: 5%;
+		left: 23%;
+		z-index: 999999999;
+	}
+
+	#movingBtnCRight{
+		position: absolute;
+		cursor: pointer;
+		/*border: red 1px solid;*/
+		width: 18px;
+		height: 35px;
+		top: 5%;
+		right: 23%;
+		z-index: 999999999;
+	}
+</style>
+<div class="panel-body" ng-controller="suckerConfig1Ctrl">
+	<fieldset>
+		<legend><label>配置结果</label></legend>
+		<div style="position: absolute;right: 0;top: 100px;width: 200px;">
+			<div style="color: blue;font-size: 30px;float: left;margin-top: 15px;">●</div>
+			<div style="font-size: 15px;float: left;margin-top: 28px;">磁柱通电</div>
+			<div style="color:#808080;font-size: 30px;float: left;margin-top: 15px;">●</div>
+			<div style="font-size: 15px;float: left;margin-top: 28px;">磁柱断电</div>
+		</div>
+		<div id="image_div_id" class="drag  image_div_class">
+			<div class="drag-box" >
+				<img  onmouseup="initOldxy()"  id="imageId"  ng-src="{{sucker.image_path}}" class="drag-img" >
+			</div>
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend><label>端拾器调整</label></legend>
+		<div class="panel-body" >
+			<div class="row">
+				<div class="form-group col-md-5">
+					<div class="row">
+						<div class="form-group col-md-8">
+							<div class="input-group">
+								<span class="input-group-addon">端拾器中心点位置：</span>
+								<input type="text" ng-model="sucker.centrePoint" class="form-control"
+									   ng-blur="changeCentrePoint()"/>
+							</div>
+						</div>
+						<div class="form-group col-md-1">
+							<div class="input-group">
+								<i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info"
+								   data-placement="right" title="通过此操作调整步进"  ng-click="changeCenterPointStepValue()"></i>
+							</div>
+						</div>
+						<div class="form-group col-md-2">
+							<div class="input-group">
+								<input type="text"  class="form-control" ng-show="isShowCenterPointStep"
+									   ng-model=sucker.centerPointStepValue />
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="form-group col-md-8">
+							<div class="input-group">
+								<span class="input-group-addon">端拾器旋转角度：</span>
+								<input type="text" ng-model="sucker.suckerAngle" class="form-control"
+									   ng-blur="changeAngle()"/>
+							</div>
+						</div>
+						<div class="form-group col-md-1">
+							<div class="input-group">
+								<i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info"
+								   data-placement="right" title="通过此操作调整步进"  ng-click="changeAngleStepValue()"></i>
+							</div>
+						</div>
+						<div class="form-group col-md-2">
+							<div class="input-group">
+								<input type="text"  class="form-control" ng-show="isShowAngleStep"
+									   ng-model=sucker.angleStepValue />
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="form-group col-md-2">
+					<div class="input-group-front left">
+						<i class="icon icon-caret-left icon-3x"></i>
+						<div id="movingBtnLeft" ng-click="suckerMoving('left')"></div>
+					</div>
+					<div class="input-group-front up">
+						<i class="icon icon-sort-up icon-3x"></i>
+						<div id="movingBtnUp" ng-click="suckerMoving('up')"></div>
+
+					</div>
+					<div class="input-group-front down">
+						<i class="icon icon-sort-down icon-3x"></i>
+						<div id="movingBtnDown" ng-click="suckerMoving('down')"></div>
+
+					</div>
+					<div class="input-group-front right">
+						<i class="icon icon-caret-right icon-3x"></i>
+						<div id="movingBtnRight" ng-click="suckerMoving('right')"></div>
+
+					</div>
+					<div class="input-group-front c-left">
+						<i class="iconfont icon-left-c " style="font-size: 300%"></i>
+						<div id="movingBtnCLeft" ng-click="suckerMoving('turn_left')"></div>
+
+					</div>
+					<div class="input-group-front c-right">
+						<i class="iconfont icon-left-c1 " style="font-size: 300%"></i>
+						<div id="movingBtnCRight" ng-click="suckerMoving('turn_right')"></div>
+
+					</div>
+<!--					<div id="movingBtnLeft" ng-click="suckerMoving('left')"></div>-->
+<!--					<div id="movingBtnUp" ng-click="suckerMoving('up')"></div>-->
+<!--					<div id="movingBtnDown" ng-click="suckerMoving('down')"></div>-->
+<!--					<div id="movingBtnRight" ng-click="suckerMoving('right')"></div>-->
+<!--					<div id="movingBtnCLeft" ng-click="suckerMoving('turn_left')"></div>-->
+<!--					<div id="movingBtnCRight" ng-click="suckerMoving('turn_right')"></div>-->
+				</div>
+				<div class="form-group col-md-4" ng-show="isShowScrew">
+					<div class="input-group">
+						<span class="input-group-addon"
+							  style="background: white;border: 0px;font-size: 14px;"> 调整拉伸丝杠：</span>
+						<div id="slide-sucker" class="demo-slider" style="position: relative;top: 11px;left: 4px"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</fieldset>
+	<div class="row" style="margin-top: 2%">
+		<div class="form-group col-md-11">
+			<button type="button" ng-click="saveSucker()" class="btn btn-primary col-sm-offset-5 "
+					ng-class="{true:'disabled'}[!sucker.isChange]">保存</button>
+			<button type="button" ng-click="resetButton()" class="btn col-sm-offset-1">重置</button>
+		</div>
+	</div>
+</div>

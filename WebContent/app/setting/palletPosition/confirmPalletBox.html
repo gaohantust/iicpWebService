@@ -1,0 +1,26 @@
+<style>
+  .typeface {
+    color: black;
+    font-weight: bold;
+  }
+</style>
+<div class="panel" style="height: 100%">
+  <div class="panel-heading">
+    <span  aria-hidden="true"></span> 人工确认{{name}}结果
+    <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+  </div>
+  <div class="panel-body">
+    <div>
+      <span>托盘中的<span class="typeface">预码放数量为{{pre_qty}}个</span>，<span class="typeface">已码放数量为{{palletized_qty}}个</span>，预码放数量不等于已码放数量，但是没有“已请求工件信息未返回码盘结果”</span>
+    </div>
+    <div class="form-group" style="text-align: center;margin-top: 15%">
+      <button type="button" class="btn btn-sm btn-danger" ng-click="setUp(1)">
+        设置已码放为预码放
+      </button>
+      <button type="button" class="btn btn-sm btn-primary" ng-click="setUp(2)">
+        设置预码放为已码放
+      </button>
+    </div>
+  </div>
+</div>
+

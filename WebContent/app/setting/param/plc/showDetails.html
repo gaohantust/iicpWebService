@@ -1,0 +1,106 @@
+<style>
+    #a1 td {
+        display: table-cell;
+        vertical-align: middle
+    }
+</style>
+<script type="text/javascript" src="js/freezeTable.js"></script>
+<div class="container-fluid" d-search>
+
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> PLC子配置详情
+            <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span
+                    class="sr-only">关闭</span>
+            </button>
+        </div>
+        <div style="overflow-y:auto;height:500px;" id="table_div">
+            <div class="form-horizontal" d-form style="width: 98%;">
+                <div class="form-group" style="margin:5px">
+                    <div class="col-sm-12 text-right">
+                        <button class="btn btn-primary" ng-click="addDetails()">添加</button>
+                        <button class="btn" d-submit="save()">保存</button>
+                    </div>
+                </div>
+                <table id="a1" freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                    <thead>
+                    <tr>
+                        <th class="text-center">接口中文名称</th>
+                        <th class="text-center">接口英文名称</th>
+                        <th class="text-center">属性中文名称</th>
+                        <th class="text-center">属性英文名称</th>
+                        <th class="text-center">描述</th>
+                        <th class="text-center" ng-show="plc_type==4">ADS参数名称</th>
+                        <th class="text-center">服务类bean名称</th>
+                        <th class="text-center" ng-hide="plc_type==4">起始地址</th>
+                        <th class="text-center" ng-hide="plc_type==4">寄存器数量</th>
+                        <th class="text-center">数据类型</th>
+                        <th class="text-center" width="80px"> 操作 </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="page in pages">
+                        <td class="text-center" title="{{page.interface_zh_name}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.interface_zh_name">
+                        </td>
+                        <td class="text-center" title="{{page.interface_en_name}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.interface_en_name">
+                        </td>
+                        <td class="text-center" title="{{page.attribute_zh_name}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.attribute_zh_name">
+                        </td>
+                        <td class="text-center" title="{{page.attribute_en_name}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.attribute_en_name">
+                        </td>
+                        <td class="text-center" title="{{page.description}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.description">
+                        </td>
+                        <td class="text-center"  ng-show="plc_type==4">
+                            <input class="form-control" style="text-align: center" ng-model="page.id" readonly>
+                        </td>
+                        <td class="text-center" title="{{page.bean_name}}">
+                            <input class="form-control" style="text-align: center" ng-model="page.bean_name">
+                        </td>
+                        <td class="text-center" title="{{page.origin_address}}" ng-hide="plc_type==4">
+                            <input class="form-control" style="text-align: center" ng-model="page.origin_address">
+                        </td>
+
+                        <td class="text-center" title="{{page.reg_numbers}}" ng-hide="plc_type==4">
+                            <input class="form-control" style="text-align: center" ng-model="page.reg_numbers">
+                        </td>
+
+                        <td class="text-center" title="{{page.data_type}}">
+                            <select ng-model="page.data_type" d-dic="plc_data_type" d-all="-1" class="form-control">
+
+                            </select>
+                        </td>
+
+                        <td class="text-center" style="width: 100px;">
+                            <button type="button" ng-click="del(page.id)" class="btn btn-sm btn-danger delBtn">
+                                删除
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+        <div d-search-page="pages" class="btn-group"></div>
+    </div>
+</div>
+<script>
+    var logDebug = true;
+    console.log = (function (oriLogFunc) {
+        return function () {
+            if (logDebug) {
+                oriLogFunc.apply(this, arguments);
+            }
+        }
+    })(console.log);
+    window.onresize = function () {
+        var height = $(window).height();
+        $("#table_div").css('max-height', height - 160 - $('#search_area').outerHeight());
+    }
+    window.onresize();
+</script>

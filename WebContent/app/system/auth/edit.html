@@ -1,0 +1,69 @@
+<div class="panel ">
+	<div class="panel-heading">
+		<span class="icon icon-cubes" aria-hidden="true"></span> <!-- 菜单编辑 -->{{title}}
+		<button type="button" class="close" ng-click="cancel() "><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body">
+		<form class="form-horizontal" d-form>
+								<div class="form-group">
+									<label class="col-sm-2">所属菜单</label>
+									<div class="col-md-8">
+										<input type="text" readonly ng-model="auth.parent.name" class="form-control">
+									</div>
+								</div>
+								<div class="form-group">
+									<label class="col-sm-2"><span style="color:red"> * </span>编码</label>
+									<div class="col-md-8">
+										<input type="text" d-require ng-model="auth.code"
+											class="form-control" placeholder="请输入1-60个字符" d-minlength="1" d-maxlength="60" d-pattern="^\w+$">
+									</div>
+								</div>
+								<div class="form-group">
+									<label class="col-sm-2"><span style="color:red"> * </span>名称</label>
+									<div class="col-md-8">
+										<input type="text" d-require  ng-model="auth.name"
+											class="form-control" placeholder="请输入1-60个字符" d-minlength="1" d-maxlength="60">
+									</div>
+								</div>
+								<div class="form-group">
+									<label class="col-sm-2"><span style="color:red"> * </span>类型</label>
+									<div class="col-md-8">
+										<select class="form-control" d-require ng-model="auth.type"
+											d-dic="auth_type"></select>
+									</div>
+								</div>
+								<div class="form-group" ng-if="auth.type == '2'">
+									<label class="col-sm-2">图标</label>
+									<div class="col-md-8">
+										<input type="text" ng-model="auth.icon" class="form-control" placeholder="请输入1-30个字符" d-maxlength="30">
+									</div>
+								</div>
+								<div class="form-group" ng-if="auth.type == '2'">
+									<label class="col-sm-2">菜单路由</label>
+									<div class="col-md-8">
+										<input type="text" ng-model="auth.route" class="form-control" placeholder="请输入1-30个字符"  d-maxlength="30">
+									</div>
+								</div>
+								<div class="form-group" ng-if="auth.type == '2'">
+									<label class="col-sm-2">权限URL</label>
+									<div class="col-md-8">
+										<input type="text"  ng-model="auth.url"
+											class="form-control" placeholder="请输入1-100个字符"  d-maxlength="100">
+									</div>
+								</div>
+								<div class="form-group">
+									<label class="col-sm-2"><span style="color:red"> * </span>显示顺序</label>
+									<div class="col-md-8">
+										<input type="text" d-require ng-model="auth.sort_no"
+											class="form-control" d-min="1" d-max="2147483647" d-pattern="^[0-9]*$" d-mes="请输入整数">
+									</div>
+								</div>
+								<div class="form-group">
+									<div class="col-sm-12 text-center">
+										<button class="btn btn-primary" d-submit="save()">保存</button>
+										<button class="btn " ng-click="cancel()">关闭</button>
+									</div>
+								</div>
+							</form>
+	</div>
+</div>

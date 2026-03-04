@@ -1,0 +1,178 @@
+<style>
+    .red{
+        color: red;
+    }
+    .orange{
+        color: orange;
+    }
+    .green{
+        color: green;
+    }
+    .ztree {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+</style>
+
+
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-laptop" aria-hidden="true"></span> 工件分拣结果查询
+        </div>
+        <div class="panel-body" >
+            <form class="row" style="margin-top: 5px">
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">任务编号</span> <input
+                            d-search-element="task_no-S-LIKE" ng-model="task_no" type="text"
+                            class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-addon">套料图型号</span> <input
+                            d-search-element="casingModel-S-LIKE" ng-model="casingModel" type="text"
+                            class="form-control">
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">工位</span>
+                        <select class="form-control"  ng-model="stationNo" >
+                            <option value="" selected="selected">全部</option>
+                            <option ng-repeat="s2 in stationTree" value="{{s2.stationNo}}"  >{{s2.level==1?s2.stationName:s2.level==2?('&nbsp;&nbsp;'+s2.stationName):s2.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s2.stationName):s2.stationName}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">分拣状态</span>
+                        <select class="form-control"  ng-model="sortingState" >
+                            <option value="" selected="selected">全部</option>
+                            <option ng-repeat="s2 in sortingStateResultTree" value="{{s2.code}}"  >{{s2.level==1?s2.name:s2.level==2?('&nbsp;&nbsp;&nbsp;'+s2.name):s2.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+s2.name):s2.name}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">开始时间</span>
+                        <input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+                        <span class="input-group-addon">结束时间</span>
+
+                        <input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+                        <span class="input-group-addon fix-border fix-padding"></span>
+                        <input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+                        <a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <button type="submit" d-search-submit="query()"
+                            class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                    <button type="submit" ng-click="export()"
+                            class="btn btn-success">导出</button>
+                    <button type="submit" ng-click="updateSortState()" class="btn btn-success">
+                        批量更新分拣状态
+                    </button>
+                </div>
+            </form>
+            <!--            任务编号、子任务编号、工件总数量、无需抓取数量、需抓取数量、工位名称、一级工位、二级工位、三级工位、套料图型号、工件序号、工件型号、工件SN、尺寸类型、分拣状态、开始时间、结束时间。-->
+            <div class="panel"  >
+                <div class="panel-heading">
+                    <span class="icon icon-th-list" aria-hidden="true"></span>工件分拣结果查询列表
+                </div>
+                <div class="panel-body" style="overflow-y: auto;" id="sorting_datatable">
+                    <table class="table table-bordered datatable  freezeTable table-fixed">
+                        <thead>
+                        <tr>
+                            <th class="text-center"data-width="100">任务编号</th>
+                            <th class=" text-center flex-col" data-width="150">子任务编号</th>
+                            <th class=" text-center flex-col" data-width="120">工件总数量</th>
+                            <th class=" text-center flex-col" data-width="100">无需抓取数量</th>
+                            <th class=" text-center flex-col" data-width="150">需抓取数量</th>
+                            <th class=" text-center flex-col" data-width="150">工位名称</th>
+                            <th class=" text-center flex-col" data-width="120">一级工位</th>
+                            <th class=" text-center flex-col" data-width="100">二级工位</th>
+                            <th class=" text-center flex-col" data-width="100">三级工位</th>
+                            <th class=" text-center flex-col" data-width="180">套料图型号</th>
+                            <th class=" text-center flex-col" data-width="150">工件序号</th>
+                            <th class=" text-center flex-col" data-width="150">工件型号</th>
+                            <th class=" text-center flex-col" data-width="250">工件SN</th>
+                            <th class=" text-center flex-col" data-width="150">尺寸类型</th>
+                            <th class=" text-center flex-col" data-width="110">分拣状态</th>
+                            <th class=" text-center flex-col" data-width="150">开始时间</th>
+                            <th class=" text-center flex-col" data-width="150">结束时间</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr   ng-repeat="data in pages.rows" data-id="{{data.id}}">
+
+                            <td class="text-center colWidthOmitted" title="{{data.task_no}}">{{data.task_no}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.task_no}}">{{data.task_no}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.qty_new}}">{{data.qty_new}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.qty_new-data.need_grab_qty}}">{{data.qty_new-data.need_grab_qty}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.need_grab_qty}}">{{data.need_grab_qty}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.station_name}}">{{data.station_name}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.station_no}}">{{data.station_no}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.station_no2}}">{{data.station_no2}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.station_no3}}">{{data.station_no3}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.casing_model}}">{{data.casing_model}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.sort_number}}">{{data.sort_number}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.part_model}}">{{data.part_model}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.part_no}}">{{data.part_no}}</td>
+                            <td class="text-center colWidthOmitted" title="{{data.size_type_name}}">{{data.size_type_name == ''?'未配置':data.size_type_name}}</td>
+                            <td ng-style="getItemStyle(data.sorted_state)" class="text-center  colWidthOmitted" title="{{data.sorted_state_str}}">{{data.sorted_state_str}}</td>
+                            <td class="text-center " title="{{data.start_time  | date:'yyyy-MM-dd HH:mm:ss'}}">{{data.start_time  | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                            <td class="text-center " title="{{data.end_time  | date:'yyyy-MM-dd HH:mm:ss'}}">{{data.end_time  | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                        </tr>
+
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="16">
+                                <div d-search-page="pages" class="btn-group" role="group" aria-label="..."></div>
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+    $(function() {
+        window.onresize = function() {
+            changeDivHeight();
+        }
+        function changeDivHeight() {
+            <!--获取可视窗口高度并为特定数据设置高度-->
+            var h = document.documentElement.clientHeight;
+            $('#sorting_datatable').css({'max-height': (h - 260) + 'px'});
+        }
+        changeDivHeight();
+    });
+</script>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

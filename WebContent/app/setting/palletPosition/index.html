@@ -1,0 +1,149 @@
+<style>
+    #a1 td {
+        display: table-cell;
+        vertical-align: middle
+    }
+    .status_orange{
+        color:orange;
+    }
+    .status_green{
+        color:green;
+    }
+    .status_blue{
+        color:blue;
+    }
+    .status_red{
+        color:red;
+    }
+    .status_5{
+        color:#9100FF;
+    }
+    .status_6{
+        color:#F903C4;
+    }
+    .text-shenglue{
+        display:block;
+        word-break:keep-all;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        -o-text-overflow:ellipsis;
+        -icab-text-overflow:ellipsis;
+        -khtml-text-overflow:ellipsis;
+        -moz-text-overflow: ellipsis;
+        -webkit-text-overflow:ellipsis;
+    }
+</style>
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 托盘状态预览
+        </div>
+        <div class="panel-body" id="palletType">
+            <div class="form-group col-md-4">
+                <div class="input-group">
+                    <span class="input-group-addon">所属工位名称</span>
+                        <!--<select class="form-control" ng-change="queryPallet()" ng-model="stationSelect" >
+                            <option value="all">全部</option>
+                            <option ng-repeat="s2 in has_pallets_stations" value="{{s2.no}}"  >{{s2.name}}</option>
+                        </select>-->
+                    <select class="form-control" ng-change="queryPallet('')" ng-model="stationSelect" >
+                        <option value="all">全部</option>
+                        <option ng-repeat="s in has_pallets_stations" value="{{s.no}}"  >{{s.level==1?s.name:s.level==2?('&nbsp;&nbsp;'+s.name):s.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s.name):s.name}}</option>
+
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="input-group">
+                    <span class="input-group-addon">托盘位置编号</span>
+                    <input type="text" ng-model="pallet_position_no" ng-blur="queryPallet(pallet_position_no)" class="form-control"/>
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                <button title="呼叫指定工位未就绪的实际空托盘" d-auth="station_pallet_change" type="submit" ng-click="oneKeyCallEmptyPallet()" class="btn btn-primary">呼叫工位下托盘</button>
+                <button type="submit" d-search-submit="queryPallet(pallet_position_no)" class="btn">刷新</button>
+            </div>
+        </div>
+    </div>
+
+    <!--托盘显示区-->
+    <div style="overflow-y: auto " id="pallet_detail">
+        <div class="panel" ng-repeat="pallet in pallets track by $index" style="padding: 6px;width: 20%;height: 350px;float: left;" ng-mouseover="mouse_over($index)"  ng-mouseout="mouse_out()">
+            <div class="panel-body" style="padding: 10px;box-shadow: 0px 0px 2px 2px #87affa inset;"  ng-model="palletSelect" ng-class="{highlight:mouseFlag==$index}">
+                <span class="panel-body-span text-shenglue" style="font-size: larger;font-weight: bolder" >{{pallet.size_type_name}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.pallet_position_no}}">托盘位置编号：{{pallet.pallet_position_no}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.sort_number}}">托盘位置顺序号：<span style="color:#0f13d5">{{pallet.sort_number}}</span></span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.pallet_no}}">托盘编号：{{pallet.pallet_no}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.ccs_pallet_no}}">中控托盘编号：{{pallet.ccs_pallet_no}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.status_str}}">托盘位置状态：{{pallet.status_str}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.pallet_state_str}}">
+                    托盘就绪状态：<span  ng-class="pallet.pallet_status_class">{{pallet.pallet_state_str}}</span>
+                    <span class="{{pallet.status==1?(pallet.palletized_qty>0?'status_blue':pallet.pallet_status_class):''}}">{{pallet.status==1?(pallet.palletized_qty>0?'(已码件)':'(未码件)'):""}}</span>
+                </span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.is_mixed}}">是否混码：{{pallet.is_mixed==1?"是":"否"}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.max_height}}">最大高度：{{pallet.max_height}}mm</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.max_weight}}">最大重量：{{pallet.max_weight}}kg</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.part_flow}}">工件流向：{{pallet.part_flow}}</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.palletized_weight}}">已码放工件重量：{{pallet.palletized_weight}}kg</span>
+                <span class="panel-body-span text-shenglue" title="{{pallet.palletized_qty}}">已码放/预码放工件总数量：{{pallet.palletized_qty+'/'+pallet.pre_qty}} 个</span>
+               <!-- <span class="panel-body-span text-shenglue" title="{{pallet.pre_qty}}">预码放工件总数量：{{pallet.pre_qty}}个</span>-->
+                <span class="panel-body-span text-shenglue" title="{{pallet.max_post_height}}">已码放/预码放工件最大高度：{{pallet.max_post_height+'/'+pallet.max_pre_height}} mm</span>
+                <!--<span class="panel-body-span text-shenglue" title="{{pallet.max_pre_height}}">预码放工件最大高度：{{pallet.max_pre_height}}mm</span>-->
+
+               <div class="form-group" style="margin-top: 5px">
+                   <!--                        只有虚拟托盘 并且是父级托盘显示 /* && pallet.is_parent_pallet == 1*/ -->
+                   <button d-auth="station_pallet_init" ng-if="pallet.is_virtual== 1 && pallet.status!= 5"
+                           type="button" title="清空托盘码放数据，重置托盘状态"
+                            class="btn btn-sm btn-primary" ng-click="initPallet(pallet.pallet_position_no)">
+                       初始化
+                   </button>
+                   <button d-auth="station_pallet_change" ng-if="pallet.status== 1 || pallet.status== 4 || pallet.status== 5"
+                           type="button" title="拉走当前托盘，拉回同规格空托盘"
+                            class="btn btn-sm btn-primary" ng-click="replacePallet(pallet.pre_qty,pallet.pallet_position_no)">
+                       {{pallet.is_virtual== 1?"步进":"更换"}}
+                   </button>
+                   <button d-auth="station_pallet_change" ng-if="pallet.status== 1 || pallet.status== 4 || pallet.status== 5"
+                           type="button" title="拉走当前托盘，拉回同规格空托盘"
+                           class="btn btn-sm btn-danger" ng-click="drawAwayPallet(pallet.pre_qty,pallet.pallet_position_no)">
+                       拉走
+                   </button>
+                   <button ng-if="pallet.pre_qty !== pallet.palletized_qty"
+                           type="button" class="btn btn-sm btn-primary" ng-click="confirmPalletResult(pallet.pallet_no,pallet.is_not_return,pallet.pre_qty,pallet.palletized_qty,pallet.pallet_position_no)">
+                       确认码盘结果
+                   </button><!--"pallet.is_not_return== 1 || (pallet.is_not_return== 0 && pallet.pre_qty !== pallet.palletized_qty)|| (pallet.is_not_return== 0 && pallet.status == 5)"-->
+                   <button type="button" class="btn btn-sm" ng-click="palletVisualization(pallet.pallet_position_no)" >
+                       可视化
+                   </button>
+                   <button type="button" class="btn btn-sm" d-auth="station_pallet_change"  ng-if="pallet.is_virtual!=1 && pallet.status== 0 && pallet.pallet_state==1" ng-click="callEmptyPallet(pallet.pallet_position_no)" >
+                       呼叫
+                   </button>
+               </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+<style>
+    .highlight {
+        background-color: rgba(10, 34, 251, 0.18);
+    }
+</style>
+<script>
+    var logDebug = true;
+    console.log = (function (oriLogFunc) {
+        return function () {
+            if (logDebug) {
+                oriLogFunc.apply(this, arguments);
+            }
+        }
+    })(console.log);
+
+    window.onresize = function () {
+        var height = $(window).height();
+        $("#pallet_detail").css('max-height', height - 175);
+    }
+    window.onresize();
+
+</script>

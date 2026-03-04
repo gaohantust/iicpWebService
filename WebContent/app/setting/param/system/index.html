@@ -1,0 +1,150 @@
+<style>
+  .form-horizontal .form-group{
+    margin-left:0px;
+    margin-right:0px;
+  }
+  .text-left {
+    text-align: left;
+    padding: 4px;
+  }
+</style>
+<div class="panel ">
+  <div class="panel-heading">
+    <span class="icon icon-wrench" aria-hidden="true"></span> 系统参数
+  </div>
+  <div class="panel-body">
+    <div class="form-horizontal" d-form>
+      <div class="form-group col-sm-6" ng-repeat="param in params" style="margin-top: 10px"
+           ng-init=" requiredFlag = param.required==1;" ng-if="param.paramKey!='sys_logo_path' && param.paramKey!='prod_line_image'">
+            <label class="col-sm-4">
+                <span style="color:red" ng-if="requiredFlag"> *</span>{{param.paramName}}:
+            </label>
+            <div class="col-sm-6" >
+                <div ng-switch="param.displayControl">
+                    <div ng-switch-when="2">
+                        <input class="form-control"  ng-model="param.paramValue"  d-require="requiredFlag"  d-pattern-int  />
+                    </div>
+                    <div ng-switch-when="3">
+                        <select class="form-control" ng-if="param.dictCode==null" ng-model="param.paramValue"  d-require="requiredFlag"  d-dic="{{param.dictCode}}" ></select>
+                        <select class="form-control" ng-if="param.dictCode!=null" ng-model="param.paramValue"  d-require="requiredFlag"  >
+                            <option value="">请选择</option>
+                            <option ng-repeat="listData in param.listData" value="{{listData.code}}">{{listData.name}}</option>
+                        </select>
+                    </div>
+                   <div ng-switch-when="4">
+                        <label class="radio-inline" ng-repeat="listData in param.listData">
+                            <input type="radio" name="{{param.paramKey}}"  ng-model="param.paramValue" value="{{listData.code}}">{{listData.name}}
+                        </label>
+                    </div>
+                    <div ng-switch-default>
+                        <input class="form-control"  ng-model="param.paramValue"  d-require="requiredFlag"   d-maxlength="200"  />
+                    </div>
+                </div>
+            </div>
+             <div class="col-md-2 text-left" ng-if="param.description != '' ">
+                  <button class="btn-link" type="button"  >
+                      <i class="icon icon-question" title="{{param.description}}"></i>
+                  </button>
+             </div>
+      </div>
+       <div class="form-group col-sm-6" style="margin-top: 10px">
+           <label class="col-sm-4">系统图标:</label>
+           <!-- 系统图标-->
+           <div class="col-sm-6 layui-upload">
+               <div class="layui-upload-list">
+                   <img src="" width="100px" height="100px" class="img-thumbnail" ng-click="imgOpen()"
+                        alt="系统图标" id="demo1">
+               </div>
+               <button type="button" class="layui-btn" id="test1">上传图片</button>
+               <input type="hidden" ng-model="params[dataLength-2].paramValue" value="" id="imgPath">
+           </div>
+       </div>
+        <div class="form-group col-sm-6" style="margin-top: 10px">
+            <label class="col-sm-4">系统产线图:</label>
+            <!-- 系统产线图-->
+            <div class="col-sm-6 layui-upload">
+                <div class="layui-upload-list">
+                    <img src="" width="400px" height="200px" class="img-thumbnail"
+                         alt="系统产线图" id="demo2">
+                </div>
+                <button type="button" class="layui-btn" id="test2">上传图片</button>
+                <input d-require type="hidden" ng-model="params[dataLength-1].paramValue" value="" id="imgPath2">
+         </div>
+     </div>
+      <div class="form-group">
+        <div class="col-sm-12 text-center">
+          <button class="btn btn-primary" d-submit="save()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  layui.use('upload', function() {
+    var $ = layui.jquery
+      , upload = layui.upload;
+    //系统图标上传
+    var uploadInst = upload.render({
+      elem: '#test1'
+      , url: 'params/fileUpload/1.do' //改成您自己的上传接口
+      ,  accept: 'images'
+      , acceptMime: 'image/*'
+      ,  exts: 'png|jpg'
+      , before: function (obj) {
+
+        //预读本地文件示例，不支持ie8
+        obj.preview(function (index, file, result) {
+          $('#demo1').attr('src', result); //图片链接（base64）
+        });
+      }
+      , done: function (res) {
+        console.log(res.logoPath);
+        console.log(document.getElementById('imgPath'));
+        document.getElementById('imgPath').value = res.logoPath;
+        //如果上传失败
+        if (res.code > 0) {
+          return layer.msg('上传失败');
+        }
+        //上传成功
+      }
+      , error: function () {
+        //演示失败状态，并实现重传
+        var demoText = $('#demoText');
+        demoText.html('<span style="color: #FF5722;">上传失败</span> <a class="layui-btn layui-btn-xs demo-reload">重试</a>');
+        demoText.find('.demo-reload').on('click', function () {
+          uploadInst.upload();
+        });
+      }
+    });
+    var uploadInst2 = upload.render({
+      elem: '#test2'
+      , url: 'params/fileUpload/2.do' //改成您自己的上传接口
+      ,  accept: 'images'
+      , acceptMime: 'image/*'
+      ,  exts: 'png|jpg'
+      , before: function (obj) {
+
+        //预读本地文件示例，不支持ie8
+        obj.preview(function (index, file, result) {
+          $('#demo2').attr('src', result); //图片链接（base64）
+        });
+      }
+      , done: function (res) {
+        document.getElementById('imgPath2').value = res.logoPath;
+        //如果上传失败
+        if (res.code > 0) {
+          return layer.msg('上传失败');
+        }
+        //上传成功
+      }
+      , error: function () {
+        //演示失败状态，并实现重传
+        var demoText = $('#demoText2');
+        demoText.html('<span style="color: #FF5722;">上传失败</span> <a class="layui-btn layui-btn-xs demo-reload">重试</a>');
+        demoText.find('.demo-reload').on('click', function () {
+          uploadInst2.upload();
+        });
+      }
+    });
+  })
+</script>

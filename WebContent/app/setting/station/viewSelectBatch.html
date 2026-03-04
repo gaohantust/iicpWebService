@@ -1,0 +1,60 @@
+<div class="panel ">
+	<div class="panel-body">
+		<div class="panel">
+			<div class="panel-heading">
+				<span class="icon icon-th-list" aria-hidden="true"></span> 查看虚拟托盘信息
+				<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+			</div>
+			<table
+					class="table table-bordered table-hover table-striped table-condensed tabledata">
+				<thead>
+				<tr>
+					<th class="text-center" ><input type="checkbox" ng-click="selAll()" ng-checked="isSelAll()"></th>
+					<th class="text-center" >批次号</th>
+					<th class="text-center" >分拣工位</th>
+					<th class="text-center" >开始时间</th>
+					<th class="text-center" >结束时间</th>
+					<th class="text-center" >任务号</th>
+					<th class="text-center" >虚拟托盘位置</th>
+					<th class="text-center" >状态</th>
+					<th class="text-center" >操作</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr ng-repeat="palletInfor in palletInfors  track by $index"  ng-click="rowClick($index)">
+					<td class="text-center" style="width:40px;">
+						<input type="checkbox" ng-checked="isSel(palletInfor)" ng-click="addSel(palletInfor)">
+					</td>
+					<td class="text-center">{{palletInfor.id}}</td>
+					<td class="text-center">{{palletInfor.sort_station_no}}</td>
+					<td class="text-center">{{palletInfor.start_time|date : 'yyyy-MM-dd HH:mm:ss'}}</td>
+					<td class="text-center">{{palletInfor.end_time|date : 'yyyy-MM-dd HH:mm:ss'}}</td>
+					<td class="text-center">{{palletInfor.task_no}}</td>
+					<td class="text-center">{{palletInfor.pallet_position_no}}</td>
+					<td class="text-center">{{palletInfor.status_str}}</td>
+					<td class="text-center">
+						<button type="button" ng-click="viewSelectBatch(palletInfor)" class="btn btn-sm btn-info">
+							查看批次
+						</button>
+						<button type="button" ng-if="palletInfor.status!=5&&palletInfor.status!=3" ng-click="delBatch(palletInfor)" class="btn btn-sm btn-danger">
+							删除批次
+						</button>
+					</td>
+				</tr>
+				</tbody>
+				<tfoot ng-if="palletInfors.length == 0">
+				<tr>
+					<td colspan="8" class="text-center">
+						<div  class="btn-group"><div>未查询到匹配的数据！</div></div>
+					</td>
+				</tr>
+				</tfoot>
+			</table>
+			<div class="panel-body"  >
+				<div class="col-md-12 text-right"  >
+					<button  ng-click="delBatch('');" class="btn btn-danger">批量删除批次</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

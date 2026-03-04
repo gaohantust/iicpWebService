@@ -1,0 +1,304 @@
+<div class="panel ">
+    <div class="panel-heading">
+        <span class="icon icon-station" aria-hidden="true"></span>{{palletPositionEditTitle}}
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div class="form-horizontal" d-form>
+            <fieldset>
+                <legend><span class="label label-badge label-primary">托盘基本信息</span></legend>
+                <div class="form-group">
+                    <label class="col-sm-2">上级托盘位置编号</label>
+                    <div class="col-md-3">
+                        <select class="form-control" ng-disabled="state==4" ng-model="palletPosition.parent_position_id"
+                                disabled>
+                            <option ng-repeat="s in palletPositions" value="{{s.id}}"
+                                    ng-selected="s.id == palletPosition.parent_position_id ">{{s.name}}
+                            </option>
+                        </select>
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘位置简称</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.pallet_short_name"
+                               class="form-control" d-pattern-int d-maxlength="2">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘位置编号</label>
+                    <div class="col-md-3">
+                        <input type="text" d-require ng-model="palletPosition.pallet_position_no" class="form-control"
+                               d-maxlength="40" ng-disabled="state==2 || state==4">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span> 托盘类型</label>
+                    <div class="col-md-3">
+                        <select d-require ng-disabled="state==4" class="form-control"
+                                ng-model="palletPosition.pallet_type_id" ng-change="changePalletType()">
+                            <option value="">请选择</option>
+                            <option ng-repeat="s in palletTypes" value="{{s.id}}"
+                                    ng-selected="s.id == palletPosition.pallet_type_id ">{{s.name}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" ng-if="!createAndUpdateSubPallet">
+                    <label ng-if="!(isMatchingCombiningType === 'true')" class="col-sm-2"><span
+                            style="color:red"> *</span> 拉回托盘策略</label>
+                    <div ng-if="!(isMatchingCombiningType === 'true')" class="col-md-3">
+                        <select ng-disabled="state==4" d-require d-dic="back_strategy" class="form-control"
+                                ng-model="palletPosition.back_strategy">
+                        </select>
+                    </div>
+                    <label class="col-sm-2">柔性托盘位置编号</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" ng-model="palletPosition.flexible_position_group"
+                               class="form-control" d-maxlength="40">
+                    </div>
+                    <div class="col-md-2 text-left">
+                        <button class="btn-link" type="button">
+                            <i class="icon icon-question" title=
+                                    "【格式为“[物理位置编号]:[区域位置1是否占用][区域位置2是否占用]...”。例如：放一个大盘设置为“A:111”，左侧放小盘设置为“A:100”，中间放小盘设置为“A：010”，右侧放小盘设置为“A:001”。再例如，左侧放小盘设置为“A：100”，右侧放中盘设置为“A：011”】"></i>
+                        </button>
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <!--	<label class="col-sm-2">工件流向</label>
+                        <div class="col-md-3">
+                            <input type="text"  ng-model="palletPosition.part_flow" class="form-control" d-maxlength="500">
+                        </div>-->
+                    <label class="col-sm-2" ng-if="!createAndUpdateSubPallet">托盘旋转角度</label>
+                    <div class="col-md-3" ng-if="!createAndUpdateSubPallet">
+                        <input type="text" ng-disabled="state==4" ng-model="palletPosition.rotation_angle"
+                               class="form-control"
+                               d-pattern-double ng-blur="saveDoubleDecimal('palletPosition.rotation_angle')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>顺序号</label>
+                    <!--<div class="col-md-3" style="position: relative;">
+                        <input type="text" ng-disabled="state==4" ng-model="palletPosition.sort_number" class="form-control" d-pattern-int d-require>
+                    </div>-->
+                    <div class="col-md-3" style="position: relative;">
+                        <div class="input-group">
+                            <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.sort_number"
+                                   class="form-control" d-pattern-int>
+                            <span class="input-group-addon">仅用于托盘位置列表界面排序</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" ng-if="!createAndUpdateSubPallet">
+                    <!--隐藏 视觉坐标原点位置  默认都为左上角-->
+                    <!--<label class="col-sm-2"><span style="color:red"> *</span>托盘坐标原点位置</label>
+                    <div class="col-md-3">
+                        <select d-require class="form-control" ng-disabled="state==4" ng-model="palletPosition.origin_position" d-dic="origin_position"></select>
+                    </div>-->
+                    <label ng-if="!(isMatchingCombiningType === 'true')" class="col-sm-2"><span
+                            style="color:red"> *</span>码盘策略</label>
+                    <div ng-if="!(isMatchingCombiningType === 'true')" class="col-md-3">
+                        <select d-require class="form-control" ng-disabled="state==4"
+                                ng-model="palletPosition.pallet_strategy" d-dic="pallet_strategy"></select>
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>是否异常料筐</label>
+                    <div class="col-md-3">
+                        <label class="radio-inline">
+                            <input type="radio" name="is_lost" ng-disabled="state==4" ng-model="palletPosition.is_lost"
+                                   value="1"> 是
+                        </label>
+                        <label class="radio-inline">
+                            <input type="radio" name="is_lost" ng-disabled="state==4" ng-model="palletPosition.is_lost"
+                                   value="0"> 否
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" ng-if="createAndUpdateSubPallet">
+                    <label class="col-sm-2"><span style="color:red"> *</span>在父托盘位置X</label>
+                    <div class="col-md-3">
+                        <input type="text" d-require ng-model="palletPosition.x_on_parent_pallet" class="form-control"
+                               d-pattern-double ng-disabled="state==4"
+                               ng-blur="saveDoubleDecimal('palletPosition.x_on_parent_pallet')">
+                    </div>
+                    <label class="col-sm-2"> <span style="color:red"> *</span>在父托盘位置Y</label>
+                    <div class="col-md-3">
+                        <input type="text" d-require ng-model="palletPosition.y_on_parent_pallet" class="form-control"
+                               d-pattern-double ng-disabled="state==4"
+                               ng-blur="saveDoubleDecimal('palletPosition.y_on_parent_pallet')">
+                    </div>
+                </div>
+                <div class="form-group" ng-if="!createAndUpdateSubPallet">
+                    <label class="col-sm-2"><span style="color:red"> *</span>放置工件方式</label>
+                    <div class="col-md-3">
+                        <select d-require ng-disabled="state==4" class="form-control"
+                                ng-model="palletPosition.put_part_type" d-dic="put_part_type"
+                                ng-change="changePartType(palletPosition.put_part_type)"></select>
+                    </div>
+                    <label class="col-sm-2" ng-if="palletPosition.put_part_type == 1">
+                        <span style="color:red"> *</span>
+                        端拾器固定释放高度
+                    </label>
+                    <div class="col-md-3" ng-if="palletPosition.put_part_type == 1">
+                        <div class="input-group">
+                            <input type="text" d-require ng-disabled="state==4"
+                                   ng-model="palletPosition.sucker_fixed_height" class="form-control"
+                                   d-pattern-double ng-blur="saveDoubleDecimal('palletPosition.sucker_fixed_height')">
+                            <span class="input-group-addon"> mm</span>
+                        </div>
+                    </div>
+                    <label class="col-sm-2" ng-if="palletPosition.put_part_type == 2">
+                        <span style="color:red"> *</span>
+                        端拾器动态最大释放高度
+                    </label>
+                    <div class="col-md-3" ng-if="palletPosition.put_part_type == 2">
+                        <div class="input-group">
+                            <input type="text" d-require ng-disabled="state==4"
+                                   ng-model="palletPosition.sucker_max_height" class="form-control"
+                                   d-pattern-double ng-blur="saveDoubleDecimal('palletPosition.sucker_max_height')">
+                            <span class="input-group-addon"> mm</span>
+                        </div>
+                    </div>
+                </div>
+                <!--<div class="form-group" ng-if="!createAndUpdateSubPallet">
+                    <label class="col-sm-2">托盘状态</label>
+                    <div class="col-md-3">
+                        <label class="radio-inline">
+                            <input type="radio" ng-disabled="state==4" name="pallet_state" ng-model="palletPosition.pallet_state" value="1" > 已启用
+                        </label>
+                        <label class="radio-inline">
+                            <input type="radio" name="pallet_state" ng-disabled="state==4" ng-model="palletPosition.pallet_state" value="0"> 已禁用
+                        </label>
+                    </div>
+                </div>-->
+                <div class="form-group" ng-if="isMatchingCombiningType === 'true'">
+                    <label class="col-sm-2">允许托盘用途</label>
+                    <div class="col-md-3">
+                        <select ng-disabled="state==4" class="form-control" ng-model="palletPosition.pallet_usage"
+                                d-dic="pallet_usage" d-all="-1"></select>
+                    </div>
+                </div>
+               <div class="form-group" ng-if="!createAndUpdateSubPallet && palletPosition.pallet_strategy >= 1 && palletPosition.pallet_strategy <= 5">
+                    <label class="col-sm-2"><span style="color:red"> *</span>查找码放位置方式</label>
+                    <div class="col-md-3">
+                        <select class="form-control" ng-disabled="state==4" ng-model="palletPosition.find_position_type"  d-dic="find_position_type" d-all="-1"></select>
+                    </div>
+                    <label class="col-sm-2" ng-if="palletPosition.find_position_type == 1"><span style="color:red"> *</span>区域行数:</label>
+                    <div class="col-md-1" ng-if="palletPosition.find_position_type == 1" ng-init="requiredFlag2 = palletPosition.find_position_type==1">
+                        <input type="text" d-require="requiredFlag2" ng-disabled="state==4"  ng-model="palletPosition.area_rows" class="form-control"  d-pattern-int  d-min="1">
+                    </div>
+                    <label class="col-sm-1" ng-if="palletPosition.find_position_type == 1"><span style="color:red"> *</span>区域列数:</label>
+                    <div class="col-md-1" ng-if="palletPosition.find_position_type == 1" ng-init="requiredFlag2 = palletPosition.find_position_type==1">
+                        <input type="text" d-require="requiredFlag2" ng-disabled="state==4"  ng-model="palletPosition.area_columns" class="form-control"  d-pattern-int  d-min="1">
+                    </div>
+                </div>
+                <div class="form-group" ng-if="palletPosition.pallet_strategy==4 || palletPosition.pallet_strategy==11 || palletPosition.pallet_strategy==12">
+                    <label class="col-sm-2">工件流向</label>
+                    <div class="col-md-3" ng-if="processRouteParams.length<=0">
+                            <input type="text"  ng-model="palletPosition.part_flow" ng-disabled="state==4" class="form-control" d-maxlength="500">
+                    </div>
+                    <div class="col-md-3" ng-if="processRouteParams.length>0">
+                        <select	ng-model="palletPosition.part_flow"  ng-disabled="state==4" class="form-control">
+                            <option value="">请选择</option>
+                            <option ng-repeat="prp in processRouteParams" value="{{prp.process_route}}">
+                                {{prp.process_route_name}}({{prp.process_route}})
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+<!--            <fieldset ng-if="!createAndUpdateSubPallet">-->
+            <fieldset>
+                <legend><span class="label label-badge label-primary">端拾器可达范围信息</span></legend>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达左侧x坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.edge_reach_left"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.edge_reach_left')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达右侧x坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.edge_reach_right"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.edge_reach_right')">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达上方y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.edge_reach_top"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.edge_reach_top')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器边缘可达下方y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.edge_reach_bottom"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.edge_reach_bottom')">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达左侧x坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.center_reach_left"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.center_reach_left')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达右侧x坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.center_reach_right"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.center_reach_right')">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达上方y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require ng-model="palletPosition.center_reach_top"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.center_reach_top')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>端拾器中心点可达下方y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4" d-require
+                               ng-model="palletPosition.center_reach_bottom" class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.center_reach_bottom')">
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset ng-if="!createAndUpdateSubPallet && is_virtual==0">
+                <legend><span class="label label-badge label-primary">托盘定位拍照点信息</span></legend>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘定位拍照点1的X坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4"  ng-model="palletPosition.photo_point_x1"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.photo_point_x1')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘定位拍照点2的X坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4"  ng-model="palletPosition.photo_point_x2"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.photo_point_x2')">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘定位拍照点1的Y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4"  ng-model="palletPosition.photo_point_y1"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.photo_point_y1')">
+                    </div>
+                    <label class="col-sm-2"><span style="color:red"> *</span>托盘定位拍照点2的Y坐标</label>
+                    <div class="col-md-3">
+                        <input type="text" ng-disabled="state==4"  ng-model="palletPosition.photo_point_y2"
+                               class="form-control"
+                               d-pattern-double="-1" ng-blur="saveDoubleDecimal('palletPosition.photo_point_y2')">
+                    </div>
+                </div>
+            </fieldset>
+            <div class="form-group" style="margin-top: 100px">
+                <div class="col-sm-12 text-center">
+                    <button class="btn btn-primary" ng-if="state !== 4" d-submit="save()">保存</button>
+                    <button class="btn" ng-click="cancel()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

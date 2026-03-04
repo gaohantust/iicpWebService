@@ -1,0 +1,38 @@
+<div class="panel">
+	<div class="panel-heading">
+		<span class="icon icon-sitemap" aria-hidden="true"></span> 角色列表
+		<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+	</div>
+	<div class="panel-body" style="margin:-4px 0px 0px -4px">
+		<div id="form_scroll">
+			<table class="table table-bordered table-hover table-striped table-condensed tabledata">
+				<thead>
+					<tr>
+						<th class="text-center" style="width: 30px"></th>
+						<th class="text-center">编码</th>
+						<th class="text-center">名称</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="role in roles">
+						<td class="text-center"><input type="checkbox"
+							ng-click="check(role.id)" ng-checked="isSel(role.id)"></td>
+						<td class="text-center">{{role.code}}</td>
+						<td class="text-center">{{role.name}}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="form-group">
+			<div class="col-sm-12 text-center">
+				<button class="btn btn-primary" ng-click="save()">保存</button>
+				<button class="btn" ng-click="cancel()">关闭</button>
+			</div>
+		</div>
+	</div>
+		
+</div>
+<script>
+var h = document.documentElement.clientHeight;//获取页面可见高度
+document.getElementById("form_scroll").style="display:block; overflow-x:hidden;overflow-y: auto; height:"+h*0.65+"px";
+</script>

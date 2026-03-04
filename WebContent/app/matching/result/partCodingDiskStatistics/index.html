@@ -1,0 +1,240 @@
+<div class="container-fluid" d-search>
+  <div class="panel">
+    <div class="panel-heading" style="text-align: initial;">
+      <span class="icon icon-laptop" aria-hidden="true"></span> 工件码盘产量统计
+    </div>
+    <div class="panel-body" id="partCodingDisk">
+      <form class="row">
+        <div class="form-group col-md-2">
+          <div class="input-group">
+            <span class="input-group-addon">分拣工位</span>
+            <select class="form-control"  ng-model="sort_station" >
+              <option value="" selected="selected">全部</option>
+              <option ng-repeat="s2 in stationTree" value="{{s2.stationNo}}"  >{{s2.level==1?s2.stationName:s2.level==2?('&nbsp;&nbsp;'+s2.stationName):s2.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s2.stationName):s2.stationName}}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group col-md-2">
+          <div class="input-group">
+            <span class="input-group-addon">码盘工位</span>
+            <select class="form-control"  ng-model="stations.station_no" >
+              <option value="" selected="selected">全部</option>
+              <option ng-repeat="s in stations" value="{{s.stationNo}}"  >{{s.level==1?s.stationName:s.level==2?('&nbsp;&nbsp;'+s.stationName):s.level==3?('&nbsp;&nbsp;&nbsp;&nbsp;'+s.stationName):s.stationName}}</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="input-group">
+            <span class="input-group-addon">工件型号</span> <input
+                  ng-model="part_model" type="text"
+                  class="form-control">
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <div class="input-group">
+            <span class="input-group-addon">开始时间</span>
+            <input type="text"  d-date ng-model="b_date" ng-change="initValue('b_time')" class="form-control">
+            <span class="input-group-addon fix-border fix-padding"></span>
+            <input ng-model="b_time" class="form-control" type="text" ng-change="checkValue('b_time')" />
+            <a href="" class="input-group-addon" role="button" ng-click="b_date=null;b_time=null"><span class="icon-remove"></span></a>
+
+            <span class="input-group-addon">结束时间</span>
+
+            <input type="text"  is-end=true d-date ng-model="e_date" ng-change="initValue('e_time')" class="form-control">
+            <span class="input-group-addon fix-border fix-padding"></span>
+            <input ng-model="e_time" class="form-control" type="text" ng-change="checkValue('e_time')" />
+            <a href="" class="input-group-addon" role="button" ng-click="e_date=null;e_time=null"><span class="icon-remove"></span></a>
+          </div>
+        </div>
+        <div class=" col-md-2">
+          <div class="btn-group">
+            <input type="hidden" ng-model="viewType" />
+            <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==0]" ng-click="viewType = 0" d-search-submit="query(0)">时</button>
+            <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==1]" ng-click="viewType = 1" d-search-submit="query(1)">天</button>
+            <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==2]" ng-click="viewType = 2" d-search-submit="query(2)">周</button>
+            <button class="btn" style="width:50px;" ng-class="{true:'btn btn-primary',false:'btn'}[viewType==3]" ng-click="viewType = 3" d-search-submit="query(3)">月</button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" d-search-submit="query()"
+                  class="btn btn-primary">查询</button>
+          <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+          <button type="submit" ng-click="exportRepeat()"
+                  class="btn btn-success">导出</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="partCodingDiskLineChart"></div>
+  <div style="margin-bottom: 32px">
+    <div style="display: block;float: right;margin-left: 10px">
+      <input type="checkbox" id="option2" ng-checked="showSuccessRate2" ng-click="changeSuccessRate2()"  checked="checked" />
+      <label for="option2">分拣成功率2</label>
+    </div>
+    <div style="display: block;float: right;">
+      <input type="checkbox" id="option1" ng-checked="showSuccessRate1" ng-click="changeSuccessRate1()"  />
+      <label for="option1">分拣成功率1</label>
+    </div>
+  </div>
+  <div class="panel-body" style="overflow-y: auto;" id="partCodingDiskStatistics">
+    <table class="table table-bordered datatable">
+      <thead>
+      <tr>
+        <th class="text-center" data-width="30">码盘时间（{{typeName}}）</th>
+        <th class="text-center flex-col" data-width="110">分拣工件数
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="指在每个经过的分拣工位分拣结果数量，有可能大于钢板上工件的总数据"></i>
+          </button>
+        </th>
+        <th class="text-center flex-col" data-width="110">分拣工件成功数</th>
+
+        <th ng-show="showSuccessRate1" class="text-center flex-col" data-width="140">分拣成功率1
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="分拣成功率1 = 分拣工件成功数 /  (配置失败数 + 分拣工件成功数 + 分拣失败数 + 强制结束数)  × 100  %"></i>
+          </button></th>
+        <th ng-show="showSuccessRate2" class="text-center flex-col" data-width="140">分拣成功率2
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="分拣成功率1 = 分拣工件成功数 /  (配置失败数 + 分拣工件成功数 + 分拣失败数 )  × 100  %"></i>
+          </button></th>
+        <th class="text-center flex-col" data-width="110">码盘工件数</th>
+        <th class="text-center flex-col" data-width="110">码盘成功数</th>
+        <th class="text-center flex-col" data-width="110">码盘成功率
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="码盘成功率 = 码盘成功数 /  (码盘成功数 + 码盘失败数)  × 100  %"></i>
+          </button></th>
+        <th class="text-center flex-col" data-width="120">码盘成功比例
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="码盘成功比例 = 码盘成功数 / 分拣成功数 × 100  %"></i>
+          </button></th>
+        <th class="text-center flex-col" data-width="110">码盘失败数</th>
+        <th class="text-center flex-col" data-width="110">无工件数</th>
+        <th class="text-center flex-col" data-width="110">未识别数</th>
+        <th class="text-center flex-col" data-width="240">无法码盘（超出托盘）数</th>
+        <th class="text-center flex-col" data-width="160">托盘无法放置该工件数</th>
+        <th class="text-center flex-col" data-width="160">行程受限无法抓取数</th>
+
+        <th class="text-center flex-col" data-width="110">抓取失败数</th>
+        <th class="text-center flex-col" data-width="150">叠件无法抓取数</th>
+        <th class="text-center flex-col" data-width="150">自动码盘失败数</th>
+        <th class="text-center flex-col" data-width="100">流件数</th>
+        <th class="text-center flex-col" data-width="100">流件率
+          <button class="btn-link" type="button"  >
+            <i class="icon icon-question" title="流件率 = 流件数 / (码盘成功数 + 码盘失败数)  × 100  %"></i>
+          </button>
+        </th>
+        <th class="text-center flex-col" data-width="150">人工码盘失败数</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr ng-repeat="data in pages.rows"  style="position:relative">
+        <td class="text-center" title="{{data.dateForTable}}">{{data.dateForTable}}</td>
+
+        <td class="text-center" title="{{data.sorting_part_num}}">{{data.sorting_part_num}}</td>
+        <td class="text-center" title="{{data.sorting_succeed_nums}}">{{data.sorting_succeed_nums}}</td>
+        <td ng-show="showSuccessRate1" class="text-center" title="{{data.sorting_success_rate}}">{{data.sorting_success_rate}}</td>
+        <td ng-show="showSuccessRate2" class="text-center" title="{{data.sorting_success_rate2}}">{{data.sorting_success_rate2}}</td>
+        <td class="text-center" title="{{data.disk_part_num}}">{{data.disk_part_num}}</td>
+        <td class="text-center" title="{{data.disk_succeed_nums}}">{{data.disk_succeed_nums}}</td>
+        <td class="text-center" title="{{data.disk_success_rate}}">{{data.disk_success_rate}}</td>
+        <td class="text-center" title="{{data.disk_success_proportion}}">{{data.disk_success_proportion}}</td>
+        <td class="text-center" title="{{data.disk_failed_nums}}">{{data.disk_failed_nums}}</td>
+        <td class="text-center" title="{{data.no_part_nums}}">{{data.no_part_nums}}</td>
+        <td class="text-center" title="{{data.unidentified_nums}}">{{data.unidentified_nums}}</td>
+        <td class="text-center" title="{{data.over_pallet_nums}}">{{data.over_pallet_nums}}</td>
+        <td class="text-center" title="{{data.can_not_put_nums}}">{{data.can_not_put_nums}}</td>
+        <td class="text-center" title="{{data.route_limited_nums}}">{{data.route_limited_nums}}</td>
+
+        <td class="text-center" title="{{data.auto_failed_nums}}">{{data.auto_failed_nums}}</td>
+        <td class="text-center" title="{{data.laminated_nums}}">{{data.laminated_nums}}</td>
+        <td class="text-center" title="{{data.stock_failed_nums}}">{{data.stock_failed_nums}}</td>
+        <td class="text-center" title="{{data.lost_nums}}">{{data.lost_nums}}</td>
+        <td class="text-center" title="{{data.lost_nums_rate}}">{{data.lost_nums_rate}}</td>
+        <td class="text-center" title="{{data.manual_failed_nums}}">{{data.manual_failed_nums}}</td>
+      </tr>
+      <tr ng-if="viewType!=0">
+        <td class="text-center text-ellipsis">总计：</td>
+        <td class="text-center text-ellipsis">{{getTotal('sorting_part_num')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('sorting_succeed_nums')}}</td>
+        <!--<td class="text-center text-ellipsis">
+          <span ng-if="getTotal('sorting_succeed_nums') === 0">
+            0.00%
+          </span>
+          <span ng-if="getTotal('sorting_succeed_nums') !== 0 && (getTotal('configured_failed_nums') + getTotal('sorting_succeed_nums')+ getTotal('sorting_failed_nums')+ getTotal('force_finished_nums')) > 0">
+            {{((getTotal('sorting_succeed_nums')/(getTotal('configured_failed_nums') + getTotal('sorting_succeed_nums')+ getTotal('sorting_failed_nums')+ getTotal('force_finished_nums')))*100).toFixed(2)}}%
+          </span>
+        </td>-->
+        <td ng-show="showSuccessRate1" class="text-center text-ellipsis">{{sortingSuccessRateAll}}</td>
+        <td ng-show="showSuccessRate2" class="text-center text-ellipsis">{{sortingSuccessRateAll2}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('disk_part_num')}}</td>
+
+        <td class="text-center text-ellipsis">{{getTotal('disk_succeed_nums')}}</td>
+        <td class="text-center text-ellipsis">{{diskSuccessRateAll}}</td>
+        <!--<td class="text-center text-ellipsis">
+          <span ng-if="getTotal('disk_succeed_nums') === 0">
+            0.00%
+          </span>
+          <span ng-if="(getTotal('disk_succeed_nums')+ getTotal('disk_failed_nums')) > 0 && getTotal('disk_succeed_nums') !== 0">
+            {{((getTotal('disk_succeed_nums')/(getTotal('disk_succeed_nums')+ getTotal('disk_failed_nums')))*100).toFixed(2)}}%
+          </span>
+        </td>-->
+        <!--<td class="text-center text-ellipsis">
+          <span ng-if="getTotal('disk_succeed_nums') === 0">
+            0.00%
+          </span>
+          <span ng-if="getTotal('disk_succeed_nums') !== 0 && getTotal('sorting_succeed_nums') > 0">
+            {{((getTotal('disk_succeed_nums')/getTotal('sorting_succeed_nums'))*100).toFixed(2)}}%
+          </span>
+        </td>-->
+        <td class="text-center text-ellipsis">{{diskSuccessProportionAll}} </td>
+        <td class="text-center text-ellipsis">{{getTotal('disk_failed_nums')}} </td>
+        <td class="text-center text-ellipsis">{{getTotal('no_part_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('unidentified_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('over_pallet_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('can_not_put_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('route_limited_nums')}}</td>
+
+        <td class="text-center text-ellipsis">{{getTotal('auto_failed_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('laminated_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('stock_failed_nums')}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('lost_nums')}}</td>
+        <td class="text-center text-ellipsis">{{lostNumsRateAll}}</td>
+        <td class="text-center text-ellipsis">{{getTotal('manual_failed_nums')}}</td>
+
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<style>
+  .datatable-head{
+    margin-top: -35px;
+  }
+
+  .datatable-rows{
+    margin-top: 30px;
+  }
+  #partCodingDiskLineChart{
+    width: 100%;
+    height: 320px;
+    margin: 0 auto;
+  }
+  .datatable > .scroll-wrapper {
+    position: absolute;
+    width: 80%;
+    bottom: 10px;
+  }
+</style>
+<script>
+
+  $(function() {
+    window.onresize = function() {
+      changeDivHeight();
+    }
+    function changeDivHeight() {
+      <!--获取可视窗口高度并为特定数据设置高度-->
+      var h = document.documentElement.clientHeight;
+      $('#partCodingDiskStatistics').css({'max-height': (h - 600) + 'px'});
+    }
+    changeDivHeight();
+  });
+</script>

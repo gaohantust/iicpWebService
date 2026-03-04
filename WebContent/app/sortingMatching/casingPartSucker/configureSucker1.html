@@ -1,0 +1,289 @@
+<style>
+
+    fieldset {
+        padding: 1.35em .625em .75em;
+        margin: 10px 2px;
+        border: 1px solid silver;
+        margin-top: 15px;
+    }
+    legend {
+        display: block;
+        width: auto;
+        padding: 0;
+        margin-bottom: 0px;
+        font-size: 18px;
+        line-height: inherit;
+        color: #333;
+        border: 0;
+        /* border-bottom: 1px solid #e5e5e5; */
+    }
+    label {
+        display: inline-block;
+        margin-bottom: 5px;
+        font-weight: inherit;
+    }
+
+
+
+    .input-group-box{
+        position: relative;
+        margin-bottom: 20px;
+    }
+    .input-group-front{
+        position: absolute;
+    }
+    .left{
+        top: 15px;
+        left: -56px;
+
+    }
+    .right{
+        top: 15px;
+        left: 11px;
+    }
+     .up{
+        top: -4px;
+        left: -30px;
+    }
+    .down{
+        top: 34px;
+        left: -30px;
+    }
+    .c-left{
+        top: 25px;
+        left: -40px;
+    }
+    .c-right{
+        top: 25px;
+        left: -25px;
+    }
+
+    .image_div_class{
+        background-color: black;
+        width: 100%;
+        height: 500px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    #imageId{
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+    .drag-img {
+        position: absolute;
+        cursor: move;
+    }
+    .movingBtnLeft{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 20px;
+        height: 32px;
+        top: 20%;
+        left: 5%;
+        z-index: 999999999;
+    }
+    .movingBtnRight{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 20px;
+        height: 32px;
+        top: 20%;
+        right: 5%;
+        z-index: 999999999;
+    }
+    .movingBtnUp{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 32px;
+        height: 20px;
+        top: 9%;
+        z-index: 999999999;
+    }
+    .movingBtnDown{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 32px;
+        height: 20px;
+        bottom: 9%;
+        z-index: 999999999;
+    }
+
+    .movingBtnCLeft{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 15px;
+        height: 34px;
+        top: 5%;
+        left: 23%;
+        z-index: 999999999;
+    }
+
+    .movingBtnCRight{
+        position: absolute;
+        cursor: pointer;
+        /*border: darkblue 1px solid;*/
+        width: 15px;
+        height: 34px;
+        top: 5%;
+        right: 23%;
+        z-index: 999999999;
+    }
+
+    .icon-cog{
+        cursor: pointer;
+    }
+
+</style>
+
+<div ng-controller="casingPartConfigureSuckerCtrl1" d-form >
+    <div style="margin-top:10px;width:100%;">
+        <fieldset>
+            <legend><label>配置结果</label></legend>
+            <div style="position: absolute;right: 0;top: 100px;width: 200px;">
+                <div style="color: blue;font-size: 30px;float: left;margin-top: 15px;">●</div>
+                <div style="font-size: 15px;float: left;margin-top: 28px;">磁柱通电</div>
+                <div style="color:#808080;font-size: 30px;float: left;margin-top: 15px;">●</div>
+                <div style="font-size: 15px;float: left;margin-top: 28px;">磁柱断电</div>
+            </div>
+            <div id="image_div_id" class="drag  image_div_class">
+                <div class="drag-box" >
+                    <img onmouseup="initOldxy()"  id="imageId"   src="{{image_path}}" class="drag-img" >
+                </div>
+            </div>
+
+        </fieldset>
+    </div>
+    <div style="margin-top:10px;width:100%; height: 150px">
+        <fieldset>
+            <legend><label>端拾器调整</label></legend>
+            <div class="row" style="height: 100px" >
+                <div class="col-md-4">
+                    <div class="input-group input-group-box">
+                        <span class="input-group-addon">端拾器1中心点位置：</span>
+                        <input type="text" style="width: 150px"  ng-model=casingPartSuckerInfo.coordinate   ng-blur="changeSuckerCenterPoint(casingPartSuckerInfo.coordinate,0)"  class="form-control" />
+                        <i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info" data-placement="right" title="通过此操作调整步进"  style="line-height:32px;margin-left: 3px" ng-click="changeCenterPointStepValue(isShowCenterPointStep,0)"></i>
+                        <input type="text"  style="position: absolute ;left: 320px;top:0px;width: 40px;height: 32px"
+                               ng-show="isShowCenterPointStep"  ng-model=centerPointStepValue  class="form-control" />
+                    </div>
+                    <div class="input-group " ng-init="maxAngle=casingPartSuckerInfo.max_rotation;minAngle =casingPartSuckerInfo.min_rotation ">
+                        <span class="input-group-addon"> &nbsp;&nbsp;&nbsp;端拾器1旋转角度：</span>
+                        <input type="text" style="width: 150px"  ng-model=casingPartSuckerInfo.grab_rotation_angle   ng-blur="changeGrabRotationAngle(casingPartSuckerInfo)" d-min="minAngle"  d-max="maxAngle" class="form-control" />
+
+                        <i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info" data-placement="right" title="通过此操作调整步进"  style="line-height:32px;margin-left: 3px" ng-click="changeAngleStepValue(isShowAngleStep,0)"></i>
+                        <input type="text"  style="position: absolute ;left: 320px;top:0px;width: 40px;height: 32px"
+                               ng-show="isShowAngleStep"  ng-model=angleStepValue  class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-2" style="top: -25px">
+                    <div class="input-group input-group-box" style="top: 20px">
+                        <div class="input-group-front left">
+                            <i class="icon icon-caret-left icon-4x" ></i>
+                            <div class="movingBtnLeft" ng-click="suckerMoving(0,0)"></div>
+                        </div>
+                        <div class="input-group-front up">
+                            <i class="icon icon-sort-up icon-4x" ></i>
+                            <div class="movingBtnUp" ng-click="suckerMoving(1,0)"></div>
+                        </div>
+                        <div class="input-group-front down">
+                            <i class="icon icon-sort-down icon-4x" ></i>
+                            <div class="movingBtnDown" ng-click="suckerMoving(2,0)"></div>
+                        </div>
+                        <div class="input-group-front right">
+                            <i class="icon icon-caret-right icon-4x" ></i>
+                            <div class="movingBtnRight" ng-click="suckerMoving(3,0)"></div>
+                        </div>
+                        <div class="input-group-front c-left">
+                            <i class="iconfont icon-left-c "   style="font-size: 36px"></i>
+                            <div class="movingBtnCLeft" ng-click="suckerMoving(4,0)"></div>
+                        </div>
+                        <div class="input-group-front c-right">
+                            <i class="iconfont icon-left-c1 "  style="font-size: 36px"></i>
+                            <div class="movingBtnCRight" ng-click="suckerMoving(5,0)"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-4"  style="height: 100%">
+                    <div class="input-group ">
+                        <span class="input-group-addon"> &nbsp;&nbsp;&nbsp;&nbsp;调整端拾器1拉伸丝杠：</span>
+
+                        <div id="slide-sucker1" class="demo-slider" style="position: relative;top: 11px;left: 4px"></div>
+
+                    </div>
+
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group input-group-box">
+                        <span class="input-group-addon">端拾器2中心点位置：</span>
+                        <input type="text" style="width: 150px"  ng-model=casingPartSuckerInfo1.coordinate   ng-blur="changeSuckerCenterPoint(casingPartSuckerInfo1.coordinate,1)"  class="form-control" />
+                        <i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info" data-placement="right" title="通过此操作调整步进"  style="line-height:32px;margin-left: 3px" ng-click="changeCenterPointStepValue(isShowCenterPointStep1,1)"></i>
+                        <input type="text"  style="position: absolute ;left: 320px;top:0px;width: 40px;height: 32px"
+                               ng-show="isShowCenterPointStep1"  ng-model=centerPointStepValue1  class="form-control" />
+                    </div>
+                    <div class="input-group " ng-init="maxAngle1=casingPartSuckerInfo1.max_rotation;minAngle1 =casingPartSuckerInfo1.min_rotation ">
+                        <span class="input-group-addon"> &nbsp;&nbsp;&nbsp;端拾器2旋转角度：</span>
+                        <input type="text" style="width: 150px"  ng-model=casingPartSuckerInfo1.grab_rotation_angle   ng-blur="changeGrabRotationAngle(casingPartSuckerInfo1)" d-min="minAngle1"  d-max="maxAngle1" class="form-control" />
+
+                        <i class="icon icon-cog icon-2x" data-toggle="tooltip " data-tip-class="tooltip-info" data-placement="right" title="通过此操作调整步进"  style="line-height:32px;margin-left: 3px" ng-click="changeAngleStepValue(isShowAngleStep1,1)"></i>
+                        <input type="text"  style="position: absolute ;left: 320px;top:0px;width: 40px;height: 32px"
+                               ng-show="isShowAngleStep1"  ng-model=angleStepValue1  class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-2" style="top: -25px">
+                    <div class="input-group input-group-box" style="top: 20px">
+                        <div class="input-group-front left">
+                            <i class="icon icon-caret-left icon-4x" ></i>
+                            <div class="movingBtnLeft" ng-click="suckerMoving(0,1)"></div>
+                        </div>
+                        <div class="input-group-front up">
+                            <i class="icon icon-sort-up icon-4x" ></i>
+                            <div class="movingBtnUp" ng-click="suckerMoving(1,1)"></div>
+                        </div>
+                        <div class="input-group-front down">
+                            <i class="icon icon-sort-down icon-4x" ></i>
+                            <div class="movingBtnDown" ng-click="suckerMoving(2,1)"></div>
+                        </div>
+                        <div class="input-group-front right">
+                            <i class="icon icon-caret-right icon-4x" ></i>
+                            <div class="movingBtnRight" ng-click="suckerMoving(3,1)"></div>
+                        </div>
+                        <div class="input-group-front c-left">
+                            <i class="iconfont icon-left-c "   style="font-size: 36px"></i>
+                            <div class="movingBtnCLeft" ng-click="suckerMoving(4,1)"></div>
+                        </div>
+                        <div class="input-group-front c-right">
+                            <i class="iconfont icon-left-c1 "  style="font-size: 36px"></i>
+                            <div class="movingBtnCRight" ng-click="suckerMoving(5,1)"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-4"  style="height: 100%">
+                    <div class="input-group ">
+                        <span class="input-group-addon"> &nbsp;&nbsp;&nbsp;&nbsp;调整端拾器2拉伸丝杠：</span>
+
+                        <div id="slide-sucker2" class="demo-slider" style="position: relative;top: 11px;left: 4px"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+        </fieldset>
+        <div class="form-group col-md-12 ">
+
+            <button type="button" ng-click="saveSuckerInfo()"  ng-class="{true:'disabled'}[!suckerIsChange]"  class="btn btn-primary col-sm-offset-5 "
+                    ng-if="casingPartSuckerInfo.joint_grab_no==''||casingPartSuckerInfo.joint_grab_no==null">保存</button>
+            <button type="button" ng-click="resetSuckerInfo()" class="btn col-sm-offset-1"  ng-if="casingPartSuckerInfo.joint_grab_no==''||casingPartSuckerInfo.joint_grab_no==null">重置</button>
+        </div>
+    </div>
+</div>
+

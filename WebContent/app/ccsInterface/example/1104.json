@@ -1,0 +1,14 @@
+{
+  "request_data": {
+    "task_no": "M001-TEST001",
+    "casing_model": "TEST001",
+    "station_no": "A11A00",
+    "position_type": "",
+    "offset_x": "",
+    "offset_y": "",
+    "offset_angle": ""
+  },
+  "request_name": "接收开始分拣任务",
+  "request_code": "a6d4adf68fd4475c887a2def0d294db6",
+  "request_time": "2022-09-02 18:39:47"
+}

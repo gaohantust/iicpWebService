@@ -1,0 +1,185 @@
+<style>
+    fieldset {
+        padding: .35em .625em .75em;
+        margin: 0 2px;
+        border: 1px solid silver;
+        margin-top: 15px;
+    }
+
+    legend {
+        display: block;
+        width: auto;
+        padding: 0;
+        margin-bottom: 0px;
+        font-size: 18px;
+        line-height: inherit;
+        color: #333;
+        border: 0;
+        /* border-bottom: 1px solid #e5e5e5; */
+    }
+
+    label {
+        display: inline-block;
+        margin-bottom: 5px;
+        font-weight: inherit;
+    }
+
+    .greenButton {
+        background-color: green;
+    }
+
+    .dddButton {
+        background-color: #ddd;
+    }
+
+    #draggableBox2 {
+        background-color: black;
+        width: 100%;
+        height: 300px;
+        position: relative;
+        opacity:1;
+        overflow: hidden;
+    }
+
+    #draggableBox2 .btn-draggable {
+        position: absolute;
+        transition: none;
+        cursor: move;
+        opacity: 0.9;
+        border-color: white;
+        z-index: 20;
+        color: blue;
+        font-weight: bolder;
+    }
+
+    .myBut {
+        display: inline-block;
+        padding: 5px 12px;
+        margin-bottom: 0;
+        font-size: 13px;
+        line-height: 1.53846154;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+        user-select: none;
+        border: 1px solid transparent;
+        text-shadow: 0 1px 0 #fff;
+        border-radius: 1px;
+    }
+
+    #dragLog2 {
+        margin: 0;
+        border: none;
+        background: none;
+    }
+
+    #button-1 {
+        margin-left: 40%;
+    }
+
+
+    #btn {
+        width: 60px;
+        height: 30px;
+        background-color: #01AAED;
+        color: white;
+        display: none;
+        position: fixed;
+        left: 0%;
+        top: 0%;
+        z-index: 9999;
+    }
+
+    .pre-scrollable {
+        position: relative;
+        margin-left: 18% !important;
+        margin-top: 10px !important;
+        border: 1px solid #ddd !important;
+        height: 500px !important;
+        width: 750px;
+
+    }
+
+    .row-border {
+        width: 100%;
+        height: 1px;
+        border-top: 1px dashed red;
+        position: absolute;
+        top: calc(50% - 1px);
+        left: -1px;
+    }
+
+    .col-border {
+        width: 1px;
+        height: 100%;
+        border-left: 1px dashed red;
+        position: absolute;
+        left: calc(50% - 1px);
+        top: 0%;
+    }
+
+    .drag-img {
+        position: absolute;
+        cursor: move;
+    }
+</style>
+
+<div class="panel ">
+    <div class="panel-heading">
+        <span aria-hidden="true"></span> {{standardParts.part_model}}工件的打码配置信息
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span>
+        </button>
+    </div>
+    <div class="panel-body">
+        <div style="margin-top:10px;width:100%;">
+            <fieldset>
+                <legend><label>配置结果</label></legend>
+                <div id="draggableBox2">
+                    <div class="drag-box2" id="photoFrame22">
+                        <img onmouseup="initOldxy()" id="imageId2" ng-src="{{image_path}}"
+                             alt="拖拽图" class="drag-img">
+                    </div>
+                    <button type="button" id="{{obj.showId}}" onClick="event.cancelBubble = true"
+                            ng-click="clickButton(obj.showId)" class="myBut  btn-draggable dddButton"
+                            ng-repeat="obj in codingPointsArr"
+                            style="top: {{obj.top}}px;
+                            left: {{obj.left}}px;width:{{obj.buttonWidth}}px;height:{{obj.buttonHeight}}px;transform-origin:50% 50%;transform:rotate({{obj.rotation_angle}}deg);border-width: 2px;border-color: #0a67fb;padding: 0px;">
+                    </button>
+                    <input type="button" value="删除" id="btn" ng-click="deleteBut()">
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend><label>调整打码位置</label></legend>
+                <div class="row">
+                    <div class="form-group col-md-12" ng-repeat="codingPoint in codingPointsArr">
+                        <div class="form-group col-md-4">
+                            <span>打码位置中心点坐标{{$index + 1}}：（{{codingPoint.coordinate}}）mm</span>
+                        </div>
+                        <div class="form-group col-md-2" style="text-align: center">
+                            <span>当前角度：{{codingPoint.rotation_angle}}&nbsp;°</span>
+                        </div>
+                        <div class="form-group col-md-3" style="right: -100px">
+                            <span>旋转角度：</span>
+                            <input type="text" id="angle_step_{{$index+1}}"
+                                   ng-model="codingPoint.angle_step" style="width: 40px;display: none">
+                            <img src="images/setting.png" ng-click="showStep('angle_step_'+($index+1))"
+                                 style="height: 25px;width: 25px" title="通过此操作调整步进"/>
+                            <i class="icon icon-repeat icon-2x"
+                               style="position:absolute; margin-left: 40px;line-height: 0.85;" title="打码位置向右旋转"
+                               ng-click="turn(1,codingPoint.angle_step,$index+1)"></i>
+                            <i class="icon  icon-undo icon-2x" style="position:absolute;margin-left: 10px;line-height: 0.8;"
+                               title="打码位置向左旋转"
+                               ng-click="turn(2,codingPoint.angle_step,$index+1)"></i>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-12 col-sm-offset-5" d-form>
+                        <button type="button" ng-click="addButton()" class="btn btn-primary ">新增</button>
+                        <button type="button" ng-class="{true:'disabled'}[!isChange]"
+                                ng-click="saveStandardCodingPoint()" class="btn btn-primary ">确定</button>
+                        <button type="button" ng-click="resetButton()" class="btn reset">重置</button>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+</div>

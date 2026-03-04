@@ -1,0 +1,288 @@
+<style>
+    #a1 td {
+        display: table-cell;
+        vertical-align: middle
+    }
+
+    #a1 td{height:70px}
+
+    .hongse {
+        color: #FF2324
+    }
+
+    .lvse {
+        color: #5acd1a
+    }
+
+</style>
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <!--tab 导航切换页    -->
+        <ul class="nav nav-primary">
+            <li ng-class="{true:'active'}[displayStatus==1]" style="cursor:pointer;">
+                <a ng-click="changeDisplayStatus(1)">已解析</a>
+            </li>
+            <li ng-class="{true:'active'}[displayStatus==0]" style="cursor:pointer;">
+                <a ng-click="changeDisplayStatus(0)">解析中</a>
+            </li>
+        </ul>
+    </div>
+    <!--  已解析套料图管理  -->
+    <div class="panel" ng-show="displayStatus == 1" id="a1">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon" aria-hidden="true"></span>已解析套料图管理
+        </div>
+        <div class="panel-body" id="search_area">
+            <div class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">套料图型号</span>
+                        <input type="text" ng-model="casing_model" d-search-element="casing_model-S-LIKE"
+                               class="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">解析状态</span>
+                        <select ng-model="status" d-search-element="status-S-EQ"
+                                d-dic="casings_status" d-can-choose="1,2,3" d-all="1" class="form-control">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-md-4">
+                    <button type="submit" d-search-submit="query()" class="btn btn-primary">查询</button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                  <!--  <button type="submit" ng-click="importSteel()" class="btn btn-success">手动导入</button>-->
+                    <button type="submit" data-toggle="modal" data-target="#batchReparseCasing" class="btn btn-success"
+                            d-auth="batch_reparse_casing">批量重新解析
+                    </button>
+                    <button type="submit" ng-click="batchDeleteCasing()" class="btn btn-success"
+                            >批量删除套料图
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        <div>
+            <div class="panel-heading">
+                <span class="icon icon-th-list" aria-hidden="true"></span> 套料图管理列表{{}}
+            </div>
+            <div class="panel-body" style="overflow-y: auto;" id="casing_datatable">
+                <table class="table table-bordered datatable">
+                    <thead>
+                    <tr>
+                        <th class="text-center" data-width="40">序号</th>
+                        <th class="text-center" data-width="100" >缩略图</th>
+                        <th class="text-center" data-width="90">套料图型号</th>
+                        <th class="text-center flex-col" data-width="180">套料图尺寸</th>
+                        <th class="text-center flex-col" data-width="120">工件总数</th>
+                        <th class="text-center flex-col" data-width="180">下发时间</th>
+                        <th class="text-center flex-col" data-width="180">开始时间</th>
+                        <th class="text-center flex-col" data-width="180">结束时间</th>
+                        <th class="text-center flex-col" data-width="120">解析耗时</th>
+                        <th class="text-center flex-col" data-width="140">套料图状态</th>
+                        <th class="text-center flex-col" data-width="140">图纸解析状态</th>
+                        <th class="text-center flex-col" data-width="140">端拾器配置状态</th>
+                        <th class="text-center flex-col" data-width="140">特征点配置状态</th>
+                        <th class="text-center flex-col" ng-if="getPermissionsBoolean" data-width="100">打码状态</th>
+                        <th class="text-center" data-width="180">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="page in pages.rows" style="position:relative" data-id="{{page.id}}">
+                        <!--序号-->
+                        <td class="text-center">{{(pages.currentPage - 1) * (pages.pageSize) + ($index + 1)}}</td>
+                        <!--缩略图-->
+                        <td class="text-center">
+                            <img ng-src=" {{page.casing_model_url}}" width="100px" style="max-height: 50px;max-width: 120px " onerror="this.src='images/error.png'" class="img-thumbnail controllbtn"
+                                     ng-click="viewCasingPic('{{page.casing_model_url}}')" alt="缩略图">
+                            <!-- <div class="demo-image__preview" id="casing_table{{$index}}">
+                                     <el-image width="100px" :src="url"
+                                               :preview-src-list="srcList"></el-image>
+                                 </div>
+                             </td>-->
+                             <!--套料型号-->
+                        <td class="text-center text-ellipsis" title="{{page.casing_model}}">{{page.casing_model}}</td>
+                        <!--套料图尺寸-->
+                        <td class="text-center text-ellipsis" title="{{page.steel_size}}">{{page.steel_size}}</td>
+                        <!--工件总数-->
+                        <td class="text-center text-ellipsis" title="{{page.qty}}">{{page.qty}}</td>
+                        <!--下发时间-->
+                        <td class="text-center text-ellipsis" title="{{page.issue_time | date:'yyyy-MM-dd HH:mm:ss'}}">{{page.issue_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                        <!--开始时间-->
+                        <td class="text-center text-ellipsis" title="{{page.start_time | date:'yyyy-MM-dd HH:mm:ss'}}">{{page.start_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                        <!--结束时间-->
+                        <td class="text-center text-ellipsis" title="{{page.end_time | date:'yyyy-MM-dd HH:mm:ss'}}">{{page.end_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                        <!--解析耗时-->
+                        <td class="text-center text-ellipsis" title="{{page.duration}}">{{page.duration}}ms</td>
+                        <!--套料图状态-->
+                        <td class="text-center text-ellipsis"
+                            ng-class="{'lvse':page.status == 2||page.status==3,'hongse':page.status==1}" title="{{page.status_str}}">
+                            {{page.status_str}}
+                        </td>
+                        <!--图纸解析状态-->
+                        <td class="text-center text-ellipsis"
+                            ng-class="{'lvse':page.parse_status == 2||page.parse_status==3,'hongse':page.parse_status==1}" title="{{page.parse_status_str}}">
+                            {{page.parse_status_str}}
+                        </td>
+                        <!--端拾器配置状态-->
+                        <td class="text-center text-ellipsis" title="{{page.sucker_status_str}}">{{page.sucker_status_str}}</td>
+                        <!--特征点配置状态-->
+                        <td class="text-center text-ellipsis" title="{{page.feature_status_str}}">{{page.feature_status_str}}</td>
+                        <!--打码状态-->
+                        <td class="text-center text-ellipsis" ng-if="getPermissionsBoolean" title="{{page.coding_status_str}}">{{page.coding_status_str}}</td>
+                        <!--操作-->
+                        <td class="text-center" style="position: relative">
+                            <button type="button"
+                                    ng-click="viewCasingPart('{{page}}')"
+                                    class="btn btn-sm btn-primary controllbtn">
+                                <i class="icon-zoom-in"></i>查看
+                            </button>
+                            <button type="button"
+                                    ng-click="deleteSteelInfo('{{page.casing_model}}')"
+                                    class="btn btn-sm btn-danger controllbtn">
+                                <i class="icon-trash"></i>删除
+                            </button>
+
+                            <button type="button" class="btn btn-sm dropdown-toggle" data-toggle="dropdown">更多
+                                <span class="caret"></span></button>
+                            <ul class="dropdown-menu pull-right controllbtn" role="menu"
+                                style="position: absolute;top:65%;z-index: 999">
+                                <li><a ng-click="viewStdPart('{{page.id}}')">查看标准工件</a></li>
+                                <li><a ng-click="reparseCasing('{{page.casing_model}}')" data-toggle="modal" data-target="#reparseCasing">重新解析</a></li>
+                                <li><a ng-click="viewLog('{{page}}')">查看日志</a></li>
+                            </ul>
+                        </td>
+
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="20">
+                                <div d-search-page="pages" class="btn-group"></div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!--  解析中套料图管理  -->
+    <div class="panel" ng-show="displayStatus == 0" id="a2">
+        <div class="panel-heading" style="text-align: initial;">
+            <span class="icon" aria-hidden="true"></span>解析中套料图管理
+        </div>
+        <div style="overflow: auto;min-height:140px;">
+            <table freezeRowNum="1" class="table table-bordered datatable freezeTable table-fixed">
+                <thead>
+                <tr>
+                    <th class="text-center" style="width:40px;">序号</th>
+                    <th class="text-center">套料图型号</th>
+                    <th class="text-center">下发时间</th>
+                    <th class="text-center">开始解析时间</th>
+                    <th class="text-center">处理时长</th>
+                    <th class="text-center">当前步骤</th>
+<!--                    <th class="text-center">操作</th>-->
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr ng-repeat="page in pages">
+                    <!--序号-->
+                    <td class="text-center">{{($index + 1)}}</td>
+                    <!--套料型号-->
+                    <td class="text-center text-ellipsis" title="{{page.casingModel}}">{{page.casingModel}}</td>
+                    <!--下发时间-->
+                    <td class="text-center">{{page.issueTime | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    <!--开始时间-->
+                    <td class="text-center">{{page.startTime | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    <!--处理时长-->
+                    <td class="text-center">{{getSecondsDifference(page.startTime)}}s</td>
+                    <!--当前步骤-->
+                    <td class="text-center">{{page.currentStep}}</td>
+                    <!--操作-->
+<!--                    <td class="text-center">-->
+<!--                        <button ng-if="page.status==-1" type="button"-->
+<!--                                ng-click="cancelParsing(page)"-->
+<!--                                class="btn btn-sm btn-primary">-->
+<!--                            <i class="icon-zoom-in"></i>取消解析-->
+<!--                        </button>-->
+
+<!--                        </br>-->
+<!--                    </td>-->
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 批量重新解析对话框HTML -->
+    <div class="modal fade" id="batchReparseCasing">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+                    <h4 class="modal-title">确认信息</h4>
+                </div>
+                <div class="modal-body" style="max-height: initial; overflow: visible;">
+                    <h5 ng-if="confirm_flag == 1">请选择要重新解析的套料图。</h5>
+                    <h5 ng-if="confirm_flag == 2">是否确认重新解析的选中的套料图？</h5>
+                    <h5 ng-if="confirm_flag == 3">以下套料图对应的任务状态为执行中、已完成工位、自动强制结束或者手动强制结束。<span style="color: red;font-weight: bold;font-size: 18px">如果强制解析这些套料图可能会造成生产数据错乱!!!</span></h5>
+                    <div class="form-group" style="max-height: 160px; overflow-y: auto;">
+                        <div  style="font-weight: bold;font-size: 18px;float: left;margin: 0 auto"  ng-repeat="check in un_checks| orderBy: check">{{check}}&nbsp;&nbsp;</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" ng-if="un_checks.length != checks.length && confirm_flag == 3" ng-click="batchReparseCasing(true)">只解析不在生产中的套料图</button>
+                    <button type="button" ng-class="{'btn btn-danger': confirm_flag!=2,'btn btn-primary': confirm_flag==2}" data-dismiss="modal" ng-if="confirm_flag == 2 || confirm_flag == 3" ng-click="batchReparseCasing()">{{confirm_flag == 2?"确定":"解析所有选中的套料图" }}</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="reparseCasing">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+                    <h4 class="modal-title">确认信息</h4>
+                </div>
+                <div class="modal-body" style="max-height: initial; overflow: visible;">
+                    <h5 ng-if="confirm_flag == 2">是否确认重新解析的选中的套料图？</h5>
+                    <h5 ng-if="confirm_flag == 3">套料图对应的任务状态为执行中、已完成工位、自动强制结束或者手动强制结束。<span style="color: red;font-weight: bold;font-size: 18px">如果强制解析这些套料图可能会造成生产数据错乱!!!</span></h5>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" ng-class="{'btn btn-danger': confirm_flag!=2,'btn btn-primary': confirm_flag==2}" data-dismiss="modal"  ng-click="batchReparseCasing()">{{confirm_flag == 2?"确定":"强制解析套料图" }}</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+    window.onresize = function () {
+        var height = $(window).height();
+        $("#casing_datatable").css('height', height - 260);
+    }
+    window.onresize();
+</script>
+<style>
+    .datatable-head{
+        margin-top: -35px;
+    }
+
+    .datatable-rows{
+        margin-top: 30px;
+    }
+
+    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+        bottom: 10px;
+    }
+</style>

@@ -1,0 +1,51 @@
+<style>
+
+    ::selection {
+        text-shadow: none;
+        background: #ffffff;
+    }
+
+
+    arrow {
+        position: absolute;
+        border: 1px solid transparent;
+        width: 10px;
+        height: 10px;
+        cursor: pointer;
+    }
+
+</style>
+<div class="panel">
+    <div class="panel-heading">
+        <span  aria-hidden="true"></span> 【{{casingPart.part_model}}】的磁吸配置
+        <button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+    </div>
+    <div class="panel-body">
+
+        <div style="margin-top: 10px;">
+            <span>切换磁吸：</span>
+            <div class="btn-group">
+
+                <button ng-repeat="sucker in casingPartSuckerInfoArr" type="button" ng-click="changeSucker(sucker.sucker_info)" class="btn" ng-class="{true:'btn-primary disabled'}[casingPartSuckerInfo.station_no==sucker.station_no]" >{{sucker.show_name}}</button>
+
+            </div>
+        </div>
+
+        <div style="width:100%;"  ng-repeat="sucker in casingPartSuckerInfoArr" ng-if="casingPartSuckerInfo.station_no==sucker.station_no">
+            <div ng-include="sucker.showPage" ng-init="casingPartSuckerInfo=casingPartSuckerInfo;casingPart = casingPart;casingPartSuckerInfo1 = casingPartSuckerInfo1"  ></div>
+        </div>
+
+<!--        <div style="width:100%;" ng-if="tab3" >-->
+<!--            <div ng-include="'app/sortingMatching/casingPartSucker/configureSucker.html'" ng-init="casingPartSuckerInfo=casingPartSuckerInfo;casingPart = casingPart"  ></div>-->
+<!--        </div>-->
+
+<!--        <div style="width:100%;" ng-if="tab2" >-->
+<!--            <div ng-include="'app/sortingMatching/casingPartSucker/configureSucker1.html'" ng-init="casingPartSuckerInfo=casingPartSuckerInfo;casingPartSuckerInfo1 = casingPartSuckerInfo1;casingPart = casingPart"  ></div>-->
+<!--        </div>-->
+<!--        <div style="width:100%;" ng-if="tab4" >-->
+<!--            <div ng-include="'app/sortingMatching/casingPartSucker/configureSucker1.html'" ng-init="casingPartSuckerInfo=casingPartSuckerInfo;casingPartSuckerInfo1 = casingPartSuckerInfo1;casingPart = casingPart"  ></div>-->
+<!--        </div>-->
+
+    </div>
+</div>
+

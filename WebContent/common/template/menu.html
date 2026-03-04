@@ -1,0 +1,7 @@
+<li ng-repeat="f in dModel"
+	ng-class="{'active': include(f.route),'open':$first}">
+	<a ng-if="f.route.length>0" href="#" ui-sref="{{f.route}}"><i class="icon icon-{{f.icon}}"></i>{{f.name}}</a> 
+	<a ng-if="f.route.length==0" href="#"><i class="icon icon-{{f.icon}}"></i>{{f.name}}</a>
+	<ul ng-if="f.list.length>0" d-menu d-model="f.list"></ul>
+</li>
+

@@ -1,0 +1,9 @@
+{
+  "request_code": "接收停线/恢复信号-001",
+  "request_data": {
+    "command": 2,
+    "scope": 1
+  },
+  "request_name": "接收停线/恢复信号",
+  "request_time": "2023-12-26 11:29:27"
+}

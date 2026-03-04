@@ -1,0 +1,71 @@
+<div class="container-fluid" d-search>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-user" aria-hidden="true"></span> 结构件管理
+        </div>
+        <div class="panel-body">
+            <form class="row">
+                <div class="form-group col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-addon">结构件型号</span>
+                        <input ng-model="size_type_no" d-search-element="size_type_no-S-EQ"
+                                 class="form-control"/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                        <button type="submit" d-search-submit="query()"
+                            class="btn btn-primary">查询
+                    </button>
+                    <button type="submit" d-search-reset="reset()" class="btn ">重置</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-heading">
+            <span class="icon icon-th-list" aria-hidden="true"></span> 结构件管理列表
+        </div>
+        <div class="panel-body" style="overflow-y: auto;" id="size_type_datatable">
+            <table class="table table-bordered datatable">
+            <thead>
+            <tr>
+                <th class="text-center">结构件型号</th>
+                <th class="text-center">总层数</th>
+                <th class="text-center flex-col" >工桩高度</th>
+                <th class="text-center flex-col" >图纸形式</th>
+                <th class="text-center" >操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="parts in structureParts.rows">
+                <td class="text-center text-ellipsis">{{parts.structure_model}}</td>
+                <td class="text-center text-ellipsis">{{parts.total_layers}}</td>
+                <td class="text-center text-ellipsis">{{parts.stake_height}}</td>
+                    <td class="text-center text-ellipsis">{{parts.casingForm}}</td>
+                <td class="text-center-wrap">
+                    <button  type="submit" class="btn btn-sm btn-primary controllbtn" ng-click="toCheckCasings(parts.structure_model)">
+                        <i class="icon-zoom-in"></i>查看套料图
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+            <div class="datatable-rows" ng-if="isNoData" style="text-align: center">
+                未查询到匹配的数据！
+            </div>
+         </div>
+    </div>
+</div>
+<script>
+    var h = document.documentElement.clientHeight;
+    $('#size_type_datatable').css({'height':(h-215)+'px'});
+</script>
+<style>
+    .datatable {
+        margin-bottom: 10px;
+    }
+/*    .datatable > .scroll-wrapper {
+        position: absolute;
+        width: 80%;
+    }*/
+</style>

@@ -1,0 +1,29 @@
+<div class="container-fluid">
+	<div class="panel ">
+		<div class="panel-heading">
+			<span class="icon icon-user" aria-hidden="true"></span> 用户信息修改
+			<button type="button" class="close" ng-click="cancel()"><span aria-hidden="true">×</span><span class="sr-only">关闭</span></button>
+		</div>
+		<div class="panel-body">
+			<div class="form-horizontal" d-form>
+				<div class="form-group">
+					<label class="col-sm-1">姓名</label>
+					<div class="col-md-9">
+						<input type="text" d-require ng-model="user.name" class="form-control require">
+					</div>
+				</div>
+				<div id="uploaderExample" class="uploader" d-upload="uploadConfig" d-upload-size=1 d-file="files" d-load-file="loadfile">
+					<button type="button" class="col-sm-1 btn  uploader-btn-browse">
+						<i class="icon icon-cloud-upload"></i> 头像
+					</button>
+					<div class="col-sm-9 file-list file-list-grid"></div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-12 text-center">
+						<button class="btn btn-primary" d-submit="save()">修改</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
